@@ -122,6 +122,37 @@ class RelativeRankTests(unittest.TestCase):
 
     @unittest.skipUnless(LIBRARY, "Set EM_LIBRARY to test native relative rank")
     @torch.no_grad()
+    def test_packed_rank_retains_sub_bin_differences(self):
+        # With peak 1, both x values round to zero if the inputs use INT8.
+        # The higher ID wins only when the projection preserves their order.
+        m = self.model
+        for p in m.parameters():
+            p.zero_()
+        m.option.weight[:, 0] = -1
+        m.option.weight[:, 1] = 1
+        m.score.weight[0, 128:] = 1 / 32
+        m.out.weight[0, 0] = 1
+        row = Observation(
+            0,
+            np.zeros(1),
+            np.empty((0, 1)),
+            np.empty(0, dtype=int),
+            np.array([[0, 0.001, 1], [0, 0.002, 1]]),
+            np.array([1, 2]),
+            np.ones(2, bool),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            fp, packed = Path(tmp) / "rank.emrl", Path(tmp) / "rank.emq8"
+            export_model(m, fp)
+            quantize(fp, packed)
+            for path in (fp, packed):
+                with Runtime(LIBRARY, path, SCHEMA, 1) as rt:
+                    result = rt.step(0, [row])[0]
+                    self.assertEqual(result.action, 2)
+                    self.assertGreater(result.scores[2], result.scores[1])
+
+    @unittest.skipUnless(LIBRARY, "Set EM_LIBRARY to test native relative rank")
+    @torch.no_grad()
     def test_native_ties_masks_and_capacity(self):
         # Force real candidates above wait, with an exact tie for the best score.
         m = self.model

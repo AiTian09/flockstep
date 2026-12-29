@@ -116,6 +116,21 @@ static int dense(const em_layer *l, const float *input, float *out, int activate
     return 1;
 }
 
+/* Close options can be separated by less than one dynamic INT8 input bin.
+   Dequantize weights in registers for the ranking projection only. */
+static int rank_projection(const em_layer *l, const float *input, float *out) {
+    for (uint32_t i = 0; i < l->outputs; ++i) {
+        const int8_t *w = l->quantized + i * l->inputs;
+        float sum = 0.0f;
+        for (uint32_t j = 0; j < l->inputs; ++j)
+            sum += input[j] * ((float)w[j] * l->scales[i]);
+        float v = sum + l->bias[i];
+        if (!isfinite(v)) return 0;
+        out[i] = tanhf(v);
+    }
+    return 1;
+}
+
 /* Canonical order makes pooling independent of the host's row order. */
 static em_status order_set(const em_set *s, uint32_t width, uint32_t max_count,
                            uint32_t *order) {
@@ -278,7 +293,10 @@ em_status em_infer(const em_model *model, const em_observation *row,
         }
         const float *v = slot ? o->values + (slot - 1) * o->stride : wait;
         if (slot && v[0] != 0.0f) return EM_INVALID;
-        if (!dense(layers + EM_OPTION, v, embeddings[slot], 1)) return EM_NUMERIC;
+        const em_layer *option = layers + EM_OPTION;
+        if (model->relative_rank && option->scales) {
+            if (!rank_projection(option, v, embeddings[slot])) return EM_NUMERIC;
+        } else if (!dense(option, v, embeddings[slot], 1)) return EM_NUMERIC;
         for (int k = 0; k < 32; ++k) x[49 + k] += embeddings[slot][k];
         slots[n++] = slot;  /* Compact legal slots in canonical ID order. */
     }

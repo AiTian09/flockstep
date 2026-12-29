@@ -69,10 +69,13 @@ def priority_check(library, paths):
     return assignment_check(library, paths, PRIORITY, data, ids)
 
 
-def assignment_check(library, paths, schema, data, ids, reference=None):
+def assignment_check(library, paths, schema, data, ids, reference=None, control=None):
     from .priority import native_ids, outcomes
 
     decisions = {k: native_ids(library, p, data, ids, schema) for k, p in paths.items()}
+    if control:
+        paths = {**paths, "dynamic": paths["int8"]}
+        decisions["dynamic"] = native_ids(control, paths["int8"], data, ids, schema)
     report = {}
     for name, actions in decisions.items():
         matches = ids == actions[:, None]

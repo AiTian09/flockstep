@@ -1,8 +1,9 @@
 # How much does INT8 save?
 
 Both C builds support two file types. `EMRL` is the original FP32 model.
-`EMQ8` keeps matrices in INT8 and quantizes each input vector immediately
-before its matrix product. There is no calibration set. The existing FP32
+`EMQ8` keeps matrices in INT8 and usually quantizes each input vector just
+before its matrix product. The [rank head](models.md#relative-rank) keeps
+candidate inputs in FP32. There is no calibration set. The existing FP32
 examples remain the default.
 
 **Choose INT8 for a smaller resident model.** On the test desktop, a
@@ -124,6 +125,12 @@ that rounds to zero is replaced with one. With the default rounding mode
 values round to the nearest integer with ties to even, then clamp to
 [−127, 127]. Products accumulate in INT32. Bias, nonlinearities, pooling,
 time deltas, gates, persistent state and candidate scores remain FP32.
+
+Selector 3 makes one exception. The option encoder keeps its input in FP32,
+multiplies each INT8 weight by its row scale and accumulates in FP32.
+Quantizing two close input values into the same bin could erase their
+ordering before comparison. This layer needs no expanded weight buffer.
+Storage and the other layers follow the same EMQ8 rules as above.
 
 The [C kernel](../runtime/int8.c) uses a portable scalar path or AVX2.
 Its paired products sum to at most 2 × 127² = 32,258 in magnitude, within
