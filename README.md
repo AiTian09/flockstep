@@ -103,6 +103,10 @@ all four chose correctly in 86.75% of teams with one round and 99.27% with
 four. A known sorting rule solves this diagnostic exactly. Additional
 rounds showed no clear gain in [deliveries or coverage](docs/refinement.md#warehouse-and-patrol).
 
+Train at the depth you intend to deploy. In a [separate depth study](docs/refinement.md#changing-the-number-of-rounds-after-training),
+running a one-round model for four rounds reduced perfect teams from
+83.70% to 13.65%. The study also tests sampling the depth during training.
+
 ## Precision
 
 The default examples use FP32. The optional [INT8 runtime](docs/precision.md)

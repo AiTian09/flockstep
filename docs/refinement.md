@@ -176,6 +176,35 @@ for each minibatch, using a separate random stream. All conditions use
 the same initial parameters, demonstrations and minibatch indices within
 a seed. Each exported file still runs at its specified depth.
 
+**Match inference depth to training depth.** Each cell below is the
+percentage of teams with all four choices correct. Within each row, the
+three columns use exactly the same weights on the same teams.
+
+| Training rounds | Run 1 round | Run 2 rounds | Run 4 rounds |
+| --- | ---: | ---: | ---: |
+| 1 | **83.70%** | 32.12% | 13.65% |
+| 2 | 27.23% | **96.10%** | 47.51% |
+| 4 | 1.25% | 21.72% | **98.94%** |
+| Sample 1, 2 or 4 | 72.56% | 88.96% | 96.62% |
+
+In all five seeds, running four rounds on a model trained for one made
+team outcomes worse. The mean loss was 70.05 percentage points (paired
+95% t interval 63.51 to 76.59). In the reverse direction, shortening
+a four-round model to one round caused duplicate claims on 98.75% of
+teams. A resource can be legal for each agent and still be contested.
+
+Sampling training depth yielded weights that worked across several
+budgets, with a cost at each fixed depth. At four rounds, sampled training
+trailed dedicated training by 2.31 points (1.72 to 2.91). If the budget
+is fixed, train and validate at that depth. If budgets vary, measure every
+intended depth before exporting. This experiment does not validate switching
+depths mid-trajectory or choosing a depth automatically.
+
+The [raw results](data/depth-transfer.json) have one row per training seed,
+training condition and inference depth. Each cell averages 2,048 teams per
+seed. For the first seed, all three sampled-depth exports had identical
+parameter payloads. C and PyTorch matched on all 24,576 resource IDs.
+
 ## Cost on a shared desktop
 
 The [full-batch benchmark](data/depth-wall.csv) uses the warehouse model
