@@ -13,6 +13,8 @@ from .worlds import WORLDS
 def native_actions(world, frame, native):
     rows = []
     due = world.due()
+    if not len(due):
+        return np.zeros(world.shape, int)
     ids = np.arange(1, frame.options.shape[2] + 1, dtype=np.uint32)
     for w in range(world.worlds):
         for a in due:
@@ -38,11 +40,16 @@ def reference_actions(world, frame, actor, memory):
     import torch
 
     due = world.due()
+    if not len(due):
+        return np.zeros(world.shape, int)
     ids = torch.as_tensor(due)
     with torch.no_grad():
-        dt = np.ones((world.worlds, len(due)), np.float32)
-        if world.t:
-            dt[:] = world.period[due] * 25000 / world.schema.period_us
+        elapsed = world.elapsed[world.t, due]
+        reset = (elapsed == 0) | (elapsed > world.schema.reset_us)
+        if reset.any():
+            memory[:, ids[reset]] = 0
+        periods = np.where(reset, 1, elapsed / world.schema.period_us)
+        dt = np.tile(periods.astype(np.float32), (world.worlds, 1))
         scores, state = actor(
             *(torch.from_numpy(a[:, due]).flatten(0, 1) for a in frame.inputs()),
             memory[:, ids].flatten(0, 1),
@@ -66,7 +73,7 @@ def rollout(world, mode, native=None, actor=None):
         frame = world.observe()
         if mode in ("greedy", "expert"):
             actions = getattr(frame, mode).copy()
-            actions[:, world.t % world.period != 0] = 0
+            actions[:, world.elapsed[world.t] < 0] = 0
         elif native is not None:
             actions = native_actions(world, frame, native)
             if actor is not None:

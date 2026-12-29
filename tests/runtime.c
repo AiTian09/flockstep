@@ -11,6 +11,11 @@
     } \
 } while (0)
 
+static int same_state(const em_state *a, const em_state *b) {
+    return a->last_us == b->last_us && a->initialized == b->initialized &&
+           !memcmp(a->hidden, b->hidden, sizeof a->hidden);
+}
+
 static void file_tests(const char *path) {
     FILE *f = fopen(path, "rb");
     REQUIRE(f && fseek(f, 0, SEEK_END) == 0);
@@ -65,7 +70,7 @@ static void state_tests(const em_model *m) {
     check(em_step(ctx, 25000, row, 1, result));
     REQUIRE(result[0].flags == 0);
     check(em_agent_read(ctx, a[1], &unchanged));
-    REQUIRE(memcmp(&initial, &unchanged, sizeof initial) == 0);
+    REQUIRE(same_state(&initial, &unchanged));
     REQUIRE(em_step(ctx, 24000, row + 1, 1, result) == EM_TIME);
     REQUIRE(em_step(ctx, 25000, row, 1, result) == EM_TIME);
 
@@ -83,7 +88,7 @@ static void state_tests(const em_model *m) {
     check(em_step(ctx, 50000, row, 3, result));
     check(em_agent_read(ctx, a[1], &later));
     check(em_agent_read(ctx, a[2], &unchanged));
-    REQUIRE(memcmp(&later, &unchanged, sizeof later) == 0);
+    REQUIRE(same_state(&later, &unchanged));
 
     check(em_step(ctx, 450000, row, 1, result));
     REQUIRE(!result[0].flags);

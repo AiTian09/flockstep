@@ -39,6 +39,8 @@ def _prefix(schema, count):
 
 
 def export_model(policy: Policy, path: str | Path):
+    if type(policy) is not Policy:
+        raise ValueError("EMRL v1 supports only the reference CfC actor")
     values = np.concatenate(
         [p.detach().cpu().float().numpy().ravel() for p in _parameters(policy)]
     ).astype("<f4", copy=False)

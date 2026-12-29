@@ -1,0 +1,163 @@
+{
+  "train_examples": 4096,
+  "eval_examples": 4096,
+  "batch": 64,
+  "steps": 360,
+  "train_seed": 870,
+  "eval_seed": 77003,
+  "sampler_seed": 901,
+  "wait_fraction": 0.50634765625,
+  "two_open_examples": 1509,
+  "runs": [
+    {
+      "seed": 1001,
+      "raw": {
+        "agreement": 0.985107421875,
+        "wait_agreement": 0.98779296875,
+        "two_open_agreement": 0.9867461895294898,
+        "predicted_wait": 0.50537109375
+      },
+      "centered": {
+        "agreement": 0.99462890625,
+        "wait_agreement": 0.9970703125,
+        "two_open_agreement": 0.9900596421471173,
+        "predicted_wait": 0.50830078125
+      }
+    },
+    {
+      "seed": 1002,
+      "raw": {
+        "agreement": 0.990966796875,
+        "wait_agreement": 0.99267578125,
+        "two_open_agreement": 0.9940357852882704,
+        "predicted_wait": 0.501953125
+      },
+      "centered": {
+        "agreement": 0.99462890625,
+        "wait_agreement": 0.99658203125,
+        "two_open_agreement": 0.9900596421471173,
+        "predicted_wait": 0.50830078125
+      }
+    },
+    {
+      "seed": 1003,
+      "raw": {
+        "agreement": 0.987548828125,
+        "wait_agreement": 0.990966796875,
+        "two_open_agreement": 0.9893969516235918,
+        "predicted_wait": 0.499267578125
+      },
+      "centered": {
+        "agreement": 0.994873046875,
+        "wait_agreement": 0.997314453125,
+        "two_open_agreement": 0.9907223326706428,
+        "predicted_wait": 0.507568359375
+      }
+    },
+    {
+      "seed": 1004,
+      "raw": {
+        "agreement": 0.98388671875,
+        "wait_agreement": 0.98828125,
+        "two_open_agreement": 0.9787939032471835,
+        "predicted_wait": 0.51416015625
+      },
+      "centered": {
+        "agreement": 0.99462890625,
+        "wait_agreement": 0.996826171875,
+        "two_open_agreement": 0.9900596421471173,
+        "predicted_wait": 0.508544921875
+      }
+    },
+    {
+      "seed": 1005,
+      "raw": {
+        "agreement": 0.50634765625,
+        "wait_agreement": 0.50634765625,
+        "two_open_agreement": 0.0,
+        "predicted_wait": 1.0
+      },
+      "centered": {
+        "agreement": 0.99462890625,
+        "wait_agreement": 0.9970703125,
+        "two_open_agreement": 0.9893969516235918,
+        "predicted_wait": 0.5087890625
+      }
+    },
+    {
+      "seed": 1006,
+      "raw": {
+        "agreement": 0.97509765625,
+        "wait_agreement": 0.992919921875,
+        "two_open_agreement": 0.9476474486414844,
+        "predicted_wait": 0.504638671875
+      },
+      "centered": {
+        "agreement": 0.99365234375,
+        "wait_agreement": 0.99658203125,
+        "two_open_agreement": 0.9887342611000662,
+        "predicted_wait": 0.50732421875
+      }
+    },
+    {
+      "seed": 1007,
+      "raw": {
+        "agreement": 0.987060546875,
+        "wait_agreement": 0.99169921875,
+        "two_open_agreement": 0.9847581179589132,
+        "predicted_wait": 0.5009765625
+      },
+      "centered": {
+        "agreement": 0.995361328125,
+        "wait_agreement": 0.997314453125,
+        "two_open_agreement": 0.9913850231941683,
+        "predicted_wait": 0.508544921875
+      }
+    },
+    {
+      "seed": 1008,
+      "raw": {
+        "agreement": 0.991943359375,
+        "wait_agreement": 0.992919921875,
+        "two_open_agreement": 0.9960238568588469,
+        "predicted_wait": 0.502197265625
+      },
+      "centered": {
+        "agreement": 0.99462890625,
+        "wait_agreement": 0.9970703125,
+        "two_open_agreement": 0.9900596421471173,
+        "predicted_wait": 0.50830078125
+      }
+    },
+    {
+      "seed": 1009,
+      "raw": {
+        "agreement": 0.98681640625,
+        "wait_agreement": 0.98876953125,
+        "two_open_agreement": 0.9940357852882704,
+        "predicted_wait": 0.49609375
+      },
+      "centered": {
+        "agreement": 0.993896484375,
+        "wait_agreement": 0.996337890625,
+        "two_open_agreement": 0.9887342611000662,
+        "predicted_wait": 0.508544921875
+      }
+    },
+    {
+      "seed": 1010,
+      "raw": {
+        "agreement": 0.991943359375,
+        "wait_agreement": 0.99365234375,
+        "two_open_agreement": 0.9933730947647449,
+        "predicted_wait": 0.50341796875
+      },
+      "centered": {
+        "agreement": 0.994384765625,
+        "wait_agreement": 0.99755859375,
+        "two_open_agreement": 0.9887342611000662,
+        "predicted_wait": 0.50830078125
+      }
+    }
+  ]
+}

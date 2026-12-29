@@ -3,7 +3,7 @@
 **One policy, independent clocks.** Run small recurrent agents on a CPU from C17.
 Train in PyTorch, export once, then give each agent its own 512-byte hidden state.
 
-[中文](README.zh-CN.md) · [C API](docs/runtime.md) · [Models](docs/models.md) · [Measurements](docs/results.md) · [MIT](LICENSE)
+[中文](README.zh-CN.md) · [First policy](docs/first-policy.md) · [C API](docs/runtime.md) · [Models](docs/models.md) · [Measurements](docs/results.md) · [MIT](LICENSE)
 
 [![Patrol replay, world 1 of 32. Four agents with the same starting cells, controlled by a greedy rule and a learned policy.](docs/patrol.png)](docs/patrol.html)
 
@@ -66,6 +66,10 @@ A model is read-only and shareable. The runtime starts no threads,
 allocates no heap memory during a step, and has no Python or GPU dependency.
 See the [complete host example](examples/demo.c) and [ownership rules](docs/runtime.md).
 
+For a smaller starting point, [train a station selector](docs/first-policy.md).
+The example maps training labels to host keys 17 and 42, masks unavailable
+stations and returns zero for wait. It uses one self feature and no peers.
+
 ## Train and compare
 
 Use a Python 3.10+ environment in the repository root.
@@ -86,6 +90,8 @@ file path to `--library` and add `--check-reference`. See the
 
 The [controlled waiting experiment](docs/results.md#is-waiting-useful)
 keeps the policy fixed and tests when an action should be deferred.
+The [matched comparison](docs/comparison.md) runs MLP, GRU and two CfC
+policies on the same synthetic demonstrations and five clock schedules.
 
 ## Scope
 

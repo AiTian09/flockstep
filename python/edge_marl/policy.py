@@ -21,13 +21,16 @@ class Policy(nn.Module):
         self.own = nn.Linear(own, 32)
         self.peer = nn.Linear(peer, 16)
         self.option = nn.Linear(option, 32)
+        self._build_cell()
+        self.score = nn.Linear(128 + 32, 32)
+        self.out = nn.Linear(32, 1)
+
+    def _build_cell(self):
         self.trunk = nn.Linear(82 + self.hidden_size, 128)
         self.left = nn.Linear(128, 128)
         self.right = nn.Linear(128, 128)
         self.time_a = nn.Linear(128, 128)
         self.time_b = nn.Linear(128, 128)
-        self.score = nn.Linear(128 + 32, 32)
-        self.out = nn.Linear(32, 1)
 
     def recurrent(self, z: Tensor, hidden: Tensor, dt: Tensor) -> Tensor:
         # [B] would silently apply the wrong clock when B equals hidden_size.

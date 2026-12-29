@@ -13,6 +13,21 @@ root, with a single-configuration build in `build`, run
 The optional `-DEM_AVX2=ON` build requires AVX2 and FMA on the target CPU.
 It has no runtime dispatch. The default build leaves this option off.
 
+For a standalone CMake consumer, install the headers, library and package
+configuration with `cmake --install build --config Release --prefix /path/to/prefix`.
+Set `-DCMAKE_PREFIX_PATH=/path/to/prefix` when configuring your application
+and link the exported target.
+
+```cmake
+find_package(edge_marl CONFIG REQUIRED)
+add_executable(controller main.c)
+target_link_libraries(controller PRIVATE edge_marl::edge_marl)
+```
+
+The installed header also works with C++ callers. If building a shared library,
+make its runtime binary available to the application through the platform's
+normal loader search path.
+
 ## Ownership and lifetime
 
 1. Read the model into memory and call `em_model_load` with the nonzero

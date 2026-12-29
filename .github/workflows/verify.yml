@@ -8,6 +8,9 @@ permissions:
 
 jobs:
   test:
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -46,3 +49,9 @@ jobs:
           python -m unittest discover -s tests -v
           python tests/parity.py "${{ matrix.library }}"
           python -m examples.evaluate --library "${{ matrix.library }}" --check-reference --worlds 8
+      - name: Check the training and export examples
+        run: |
+          python -m examples.first_policy --library "${{ matrix.library }}"
+          python -m examples.compare --steps 2 --seeds 1 --worlds 2 --out artifacts/smoke
+          python -m examples.summary artifacts/smoke/results.json
+          python -m examples.replay --library "${{ matrix.library }}"

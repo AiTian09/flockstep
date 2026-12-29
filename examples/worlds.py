@@ -43,12 +43,23 @@ class World:
         self.shape = worlds, agents
         self.period = np.array([1, 2, 4, 2])[:agents]
         self.t = 0
+        self.set_schedule(np.arange(horizon)[:, None] % self.period == 0)
         self.other = np.where(~np.eye(agents, dtype=bool))[1].reshape(agents, agents - 1)
         self.velocity = np.zeros((*self.shape, 2), dtype=np.float32)
         self.world_idx = np.arange(worlds)[:, None]
 
+    def set_schedule(self, active):
+        """Use -1 for absent rows, 0 for first observations, then actual microseconds."""
+        if self.t or active.shape != (self.horizon, self.agents) or active.dtype != np.bool_:
+            raise ValueError("Set a boolean [ticks, agents] schedule before the first tick")
+        self.elapsed = np.full(active.shape, -1, np.int64)
+        for agent in range(self.agents):
+            ticks = np.flatnonzero(active[:, agent])
+            if ticks.size:
+                self.elapsed[ticks, agent] = np.diff(ticks, prepend=ticks[0]) * 25000
+
     def due(self):
-        return np.flatnonzero(self.t % self.period == 0)
+        return np.flatnonzero(self.elapsed[self.t] >= 0)
 
     def neighbors(self, data):
         return data[:, self.other]
@@ -63,7 +74,7 @@ class World:
             raise ValueError("Action outside the host vocabulary")
         indices = np.maximum(actions.astype(np.int64) - 1, 0)
         available = np.take_along_axis(frame.legal, indices[..., None], 2)
-        if np.any((actions != 0) & (~available[..., 0] | (self.t % self.period != 0))):
+        if np.any((actions != 0) & (~available[..., 0] | (self.elapsed[self.t] < 0))):
             raise ValueError("Illegal action or wrong clock")
 
 
