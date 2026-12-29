@@ -1,0 +1,1565 @@
+{
+  "config": {
+    "steps": 640,
+    "batch": 48,
+    "train_worlds": 48,
+    "eval_worlds": 100,
+    "agents": 4,
+    "horizon": 80,
+    "seeds": [
+      7921,
+      9021,
+      10121,
+      11221,
+      12321
+    ],
+    "refinement_steps": {
+      "cfc": 0,
+      "r1": 1,
+      "r2": 2,
+      "r4": 4
+    }
+  },
+  "runs": [
+    {
+      "scenario": "warehouse",
+      "seed": 7921,
+      "model": "cfc",
+      "parameters": 99793,
+      "train_cpu_s": 11.984,
+      "evaluation_cpu_s": 1.766,
+      "mean_final_ce": 0.119821,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.55,
+          "expired": 0.52,
+          "conflict_rate": 0.07461024498886415,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.55,
+          "expired": 0.5,
+          "conflict_rate": 0.10541845493562232,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.47,
+          "expired": 0.62,
+          "conflict_rate": 0.047878440366972475,
+          "decisions": 16900
+        },
+        "missed": {
+          "deliveries": 32.01,
+          "expired": 0.66,
+          "conflict_rate": 0.04540128881077914,
+          "decisions": 13800
+        },
+        "pause": {
+          "deliveries": 32.33,
+          "expired": 0.79,
+          "conflict_rate": 0.05905848787446505,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 7921,
+      "model": "r1",
+      "parameters": 101873,
+      "train_cpu_s": 14.719,
+      "evaluation_cpu_s": 1.688,
+      "mean_final_ce": 0.083765,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.52,
+          "expired": 0.55,
+          "conflict_rate": 0.0738367233212594,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.54,
+          "expired": 0.53,
+          "conflict_rate": 0.09799675148890093,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.47,
+          "expired": 0.61,
+          "conflict_rate": 0.04839633447880871,
+          "decisions": 16900
+        },
+        "missed": {
+          "deliveries": 32.11,
+          "expired": 0.71,
+          "conflict_rate": 0.045627376425855515,
+          "decisions": 13800
+        },
+        "pause": {
+          "deliveries": 32.18,
+          "expired": 0.89,
+          "conflict_rate": 0.05355600345522603,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 7921,
+      "model": "r2",
+      "parameters": 101873,
+      "train_cpu_s": 15.172,
+      "evaluation_cpu_s": 3.203,
+      "mean_final_ce": 0.11929,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.49,
+          "expired": 0.58,
+          "conflict_rate": 0.07863295359822173,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.5,
+          "expired": 0.58,
+          "conflict_rate": 0.11727248607057575,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.37,
+          "expired": 0.69,
+          "conflict_rate": 0.04932606825351305,
+          "decisions": 16900
+        },
+        "missed": {
+          "deliveries": 32.02,
+          "expired": 0.72,
+          "conflict_rate": 0.0506108202443281,
+          "decisions": 13800
+        },
+        "pause": {
+          "deliveries": 32.14,
+          "expired": 0.94,
+          "conflict_rate": 0.061767229053474405,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 7921,
+      "model": "r4",
+      "parameters": 101873,
+      "train_cpu_s": 16.297,
+      "evaluation_cpu_s": 2.0,
+      "mean_final_ce": 0.088386,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.47,
+          "expired": 0.59,
+          "conflict_rate": 0.07991120976692564,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.47,
+          "expired": 0.63,
+          "conflict_rate": 0.10597095212479828,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.38,
+          "expired": 0.7,
+          "conflict_rate": 0.05365296803652968,
+          "decisions": 16900
+        },
+        "missed": {
+          "deliveries": 32.07,
+          "expired": 0.76,
+          "conflict_rate": 0.05043731778425656,
+          "decisions": 13800
+        },
+        "pause": {
+          "deliveries": 31.96,
+          "expired": 0.96,
+          "conflict_rate": 0.0660968660968661,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 7921,
+      "model": "cfc",
+      "parameters": 99345,
+      "train_cpu_s": 9.656,
+      "evaluation_cpu_s": 1.516,
+      "mean_final_ce": 0.087137,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9197633136094675,
+          "revisit_rate": 0.1585,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8119526627218935,
+          "revisit_rate": 0.1671875,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8946153846153846,
+          "revisit_rate": 0.12887573964497043,
+          "decisions": 16900
+        },
+        "missed": {
+          "coverage": 0.7865680473372781,
+          "revisit_rate": 0.0655072463768116,
+          "decisions": 13800
+        },
+        "pause": {
+          "coverage": 0.7740236686390533,
+          "revisit_rate": 0.060444444444444446,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 7921,
+      "model": "r1",
+      "parameters": 101425,
+      "train_cpu_s": 11.875,
+      "evaluation_cpu_s": 2.5,
+      "mean_final_ce": 0.070008,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.920414201183432,
+          "revisit_rate": 0.15788888888888888,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8146745562130178,
+          "revisit_rate": 0.1643125,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.9004733727810651,
+          "revisit_rate": 0.12301775147928994,
+          "decisions": 16900
+        },
+        "missed": {
+          "coverage": 0.7901183431952663,
+          "revisit_rate": 0.06115942028985507,
+          "decisions": 13800
+        },
+        "pause": {
+          "coverage": 0.7680473372781065,
+          "revisit_rate": 0.06792592592592593,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 7921,
+      "model": "r2",
+      "parameters": 101425,
+      "train_cpu_s": 15.422,
+      "evaluation_cpu_s": 2.359,
+      "mean_final_ce": 0.065182,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.920414201183432,
+          "revisit_rate": 0.15788888888888888,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8210650887573965,
+          "revisit_rate": 0.1575625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.898698224852071,
+          "revisit_rate": 0.12479289940828403,
+          "decisions": 16900
+        },
+        "missed": {
+          "coverage": 0.7914792899408284,
+          "revisit_rate": 0.059492753623188406,
+          "decisions": 13800
+        },
+        "pause": {
+          "coverage": 0.770414201183432,
+          "revisit_rate": 0.06496296296296296,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 7921,
+      "model": "r4",
+      "parameters": 101425,
+      "train_cpu_s": 19.547,
+      "evaluation_cpu_s": 3.359,
+      "mean_final_ce": 0.047148,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9205917159763314,
+          "revisit_rate": 0.15772222222222224,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8190532544378698,
+          "revisit_rate": 0.1596875,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.900414201183432,
+          "revisit_rate": 0.12307692307692308,
+          "decisions": 16900
+        },
+        "missed": {
+          "coverage": 0.7906508875739645,
+          "revisit_rate": 0.060507246376811596,
+          "decisions": 13800
+        },
+        "pause": {
+          "coverage": 0.7727810650887574,
+          "revisit_rate": 0.062,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 9021,
+      "model": "cfc",
+      "parameters": 99793,
+      "train_cpu_s": 12.797,
+      "evaluation_cpu_s": 1.984,
+      "mean_final_ce": 0.124719,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.64,
+          "expired": 0.69,
+          "conflict_rate": 0.06851230425055928,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.66,
+          "expired": 0.66,
+          "conflict_rate": 0.10342041475895503,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.5,
+          "expired": 0.69,
+          "conflict_rate": 0.04887110603029437,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.14,
+          "expired": 0.83,
+          "conflict_rate": 0.06129496402877698,
+          "decisions": 14600
+        },
+        "pause": {
+          "deliveries": 32.26,
+          "expired": 1.07,
+          "conflict_rate": 0.05826906598114824,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 9021,
+      "model": "r1",
+      "parameters": 101873,
+      "train_cpu_s": 18.078,
+      "evaluation_cpu_s": 1.969,
+      "mean_final_ce": 0.092315,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.53,
+          "expired": 0.74,
+          "conflict_rate": 0.06780610815354442,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.65,
+          "expired": 0.67,
+          "conflict_rate": 0.09461663947797716,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.53,
+          "expired": 0.71,
+          "conflict_rate": 0.044501866207292566,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.1,
+          "expired": 0.85,
+          "conflict_rate": 0.05858585858585859,
+          "decisions": 14600
+        },
+        "pause": {
+          "deliveries": 32.12,
+          "expired": 1.16,
+          "conflict_rate": 0.058266360505166474,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 9021,
+      "model": "r2",
+      "parameters": 101873,
+      "train_cpu_s": 16.828,
+      "evaluation_cpu_s": 2.641,
+      "mean_final_ce": 0.087034,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.58,
+          "expired": 0.66,
+          "conflict_rate": 0.0655829596412556,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.63,
+          "expired": 0.68,
+          "conflict_rate": 0.0963888134672821,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.58,
+          "expired": 0.69,
+          "conflict_rate": 0.04284071305347901,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.23,
+          "expired": 0.78,
+          "conflict_rate": 0.058400460299194476,
+          "decisions": 14600
+        },
+        "pause": {
+          "deliveries": 32.27,
+          "expired": 1.02,
+          "conflict_rate": 0.05261644623346751,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 9021,
+      "model": "r4",
+      "parameters": 101873,
+      "train_cpu_s": 21.281,
+      "evaluation_cpu_s": 3.922,
+      "mean_final_ce": 0.093675,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.65,
+          "expired": 0.7,
+          "conflict_rate": 0.06929309863090248,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.62,
+          "expired": 0.68,
+          "conflict_rate": 0.10363391655450875,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.47,
+          "expired": 0.71,
+          "conflict_rate": 0.050441721288116276,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.16,
+          "expired": 0.81,
+          "conflict_rate": 0.058484586574474216,
+          "decisions": 14600
+        },
+        "pause": {
+          "deliveries": 32.17,
+          "expired": 1.12,
+          "conflict_rate": 0.0576592082616179,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 9021,
+      "model": "cfc",
+      "parameters": 99345,
+      "train_cpu_s": 14.516,
+      "evaluation_cpu_s": 3.344,
+      "mean_final_ce": 0.08519,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9201775147928994,
+          "revisit_rate": 0.15811111111111112,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8199408284023668,
+          "revisit_rate": 0.15875,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8806508875739645,
+          "revisit_rate": 0.10580246913580246,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.8206508875739645,
+          "revisit_rate": 0.07726027397260274,
+          "decisions": 14600
+        },
+        "pause": {
+          "coverage": 0.7677514792899408,
+          "revisit_rate": 0.0682962962962963,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 9021,
+      "model": "r1",
+      "parameters": 101425,
+      "train_cpu_s": 24.672,
+      "evaluation_cpu_s": 4.141,
+      "mean_final_ce": 0.069726,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9193491124260355,
+          "revisit_rate": 0.15888888888888889,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8222485207100592,
+          "revisit_rate": 0.1563125,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8813609467455621,
+          "revisit_rate": 0.10506172839506173,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.8198816568047337,
+          "revisit_rate": 0.07815068493150686,
+          "decisions": 14600
+        },
+        "pause": {
+          "coverage": 0.7691715976331361,
+          "revisit_rate": 0.06651851851851852,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 9021,
+      "model": "r2",
+      "parameters": 101425,
+      "train_cpu_s": 21.594,
+      "evaluation_cpu_s": 3.453,
+      "mean_final_ce": 0.063702,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9163313609467456,
+          "revisit_rate": 0.1617222222222222,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8246153846153846,
+          "revisit_rate": 0.1538125,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8785207100591717,
+          "revisit_rate": 0.10802469135802469,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.8186390532544379,
+          "revisit_rate": 0.0795890410958904,
+          "decisions": 14600
+        },
+        "pause": {
+          "coverage": 0.7677514792899408,
+          "revisit_rate": 0.0682962962962963,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 9021,
+      "model": "r4",
+      "parameters": 101425,
+      "train_cpu_s": 28.078,
+      "evaluation_cpu_s": 4.422,
+      "mean_final_ce": 0.047785,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9147337278106509,
+          "revisit_rate": 0.1632222222222222,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8294082840236686,
+          "revisit_rate": 0.14875,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8799408284023669,
+          "revisit_rate": 0.10654320987654321,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.8168047337278107,
+          "revisit_rate": 0.08171232876712328,
+          "decisions": 14600
+        },
+        "pause": {
+          "coverage": 0.7654437869822486,
+          "revisit_rate": 0.07118518518518518,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 10121,
+      "model": "cfc",
+      "parameters": 99793,
+      "train_cpu_s": 17.0,
+      "evaluation_cpu_s": 2.688,
+      "mean_final_ce": 0.135776,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.81,
+          "expired": 0.62,
+          "conflict_rate": 0.07654048079579995,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.87,
+          "expired": 0.6,
+          "conflict_rate": 0.10305139186295503,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.59,
+          "expired": 0.72,
+          "conflict_rate": 0.048203080433542496,
+          "decisions": 15800
+        },
+        "missed": {
+          "deliveries": 32.42,
+          "expired": 0.68,
+          "conflict_rate": 0.04998563631140477,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.22,
+          "expired": 1.13,
+          "conflict_rate": 0.060371959942775395,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 10121,
+      "model": "r1",
+      "parameters": 101873,
+      "train_cpu_s": 21.812,
+      "evaluation_cpu_s": 3.328,
+      "mean_final_ce": 0.095761,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.69,
+          "expired": 0.68,
+          "conflict_rate": 0.07154788418708241,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.79,
+          "expired": 0.67,
+          "conflict_rate": 0.09748852281933568,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.54,
+          "expired": 0.79,
+          "conflict_rate": 0.052317315894228035,
+          "decisions": 15800
+        },
+        "missed": {
+          "deliveries": 32.31,
+          "expired": 0.74,
+          "conflict_rate": 0.05327986250358063,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.16,
+          "expired": 1.18,
+          "conflict_rate": 0.06326588771729838,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 10121,
+      "model": "r2",
+      "parameters": 101873,
+      "train_cpu_s": 21.125,
+      "evaluation_cpu_s": 3.109,
+      "mean_final_ce": 0.086523,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.63,
+          "expired": 0.75,
+          "conflict_rate": 0.08066298342541436,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.71,
+          "expired": 0.72,
+          "conflict_rate": 0.10250201775625505,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.45,
+          "expired": 0.88,
+          "conflict_rate": 0.05433854907539118,
+          "decisions": 15800
+        },
+        "missed": {
+          "deliveries": 32.25,
+          "expired": 0.79,
+          "conflict_rate": 0.05064748201438849,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.09,
+          "expired": 1.25,
+          "conflict_rate": 0.06533523537803139,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 10121,
+      "model": "r4",
+      "parameters": 101873,
+      "train_cpu_s": 26.875,
+      "evaluation_cpu_s": 4.016,
+      "mean_final_ce": 0.067585,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.67,
+          "expired": 0.76,
+          "conflict_rate": 0.06991051454138703,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.74,
+          "expired": 0.75,
+          "conflict_rate": 0.10013495276653171,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.47,
+          "expired": 0.88,
+          "conflict_rate": 0.05191100969766115,
+          "decisions": 15800
+        },
+        "missed": {
+          "deliveries": 32.28,
+          "expired": 0.84,
+          "conflict_rate": 0.04741254697889564,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.07,
+          "expired": 1.3,
+          "conflict_rate": 0.061837961637560834,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 10121,
+      "model": "cfc",
+      "parameters": 99345,
+      "train_cpu_s": 17.766,
+      "evaluation_cpu_s": 2.781,
+      "mean_final_ce": 0.086874,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9250887573964497,
+          "revisit_rate": 0.1535,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.817396449704142,
+          "revisit_rate": 0.1614375,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8690532544378698,
+          "revisit_rate": 0.09556962025316455,
+          "decisions": 15800
+        },
+        "missed": {
+          "coverage": 0.8150295857988166,
+          "revisit_rate": 0.07104166666666667,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7752662721893491,
+          "revisit_rate": 0.058888888888888886,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 10121,
+      "model": "r1",
+      "parameters": 101425,
+      "train_cpu_s": 20.953,
+      "evaluation_cpu_s": 3.094,
+      "mean_final_ce": 0.068775,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9233136094674557,
+          "revisit_rate": 0.15516666666666667,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8262721893491124,
+          "revisit_rate": 0.1520625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8693491124260355,
+          "revisit_rate": 0.09525316455696202,
+          "decisions": 15800
+        },
+        "missed": {
+          "coverage": 0.8156213017751479,
+          "revisit_rate": 0.07034722222222223,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7753254437869822,
+          "revisit_rate": 0.05881481481481481,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 10121,
+      "model": "r2",
+      "parameters": 101425,
+      "train_cpu_s": 21.594,
+      "evaluation_cpu_s": 3.328,
+      "mean_final_ce": 0.066299,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9245562130177515,
+          "revisit_rate": 0.154,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8219526627218935,
+          "revisit_rate": 0.156625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8676923076923077,
+          "revisit_rate": 0.0970253164556962,
+          "decisions": 15800
+        },
+        "missed": {
+          "coverage": 0.8150887573964497,
+          "revisit_rate": 0.07097222222222223,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7744970414201183,
+          "revisit_rate": 0.05985185185185185,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 10121,
+      "model": "r4",
+      "parameters": 101425,
+      "train_cpu_s": 30.406,
+      "evaluation_cpu_s": 4.047,
+      "mean_final_ce": 0.047367,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.920414201183432,
+          "revisit_rate": 0.15788888888888888,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8224852071005917,
+          "revisit_rate": 0.1560625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8647337278106509,
+          "revisit_rate": 0.10018987341772152,
+          "decisions": 15800
+        },
+        "missed": {
+          "coverage": 0.8166272189349112,
+          "revisit_rate": 0.06916666666666667,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7724260355029586,
+          "revisit_rate": 0.06244444444444444,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 11221,
+      "model": "cfc",
+      "parameters": 99793,
+      "train_cpu_s": 19.531,
+      "evaluation_cpu_s": 3.281,
+      "mean_final_ce": 0.174369,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.42,
+          "expired": 0.72,
+          "conflict_rate": 0.06880089862398203,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.53,
+          "expired": 0.71,
+          "conflict_rate": 0.09578231292517007,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.37,
+          "expired": 0.73,
+          "conflict_rate": 0.04498269896193772,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.08,
+          "expired": 0.81,
+          "conflict_rate": 0.05157925239061142,
+          "decisions": 14100
+        },
+        "pause": {
+          "deliveries": 32.02,
+          "expired": 1.09,
+          "conflict_rate": 0.051200462829042524,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 11221,
+      "model": "r1",
+      "parameters": 101873,
+      "train_cpu_s": 26.922,
+      "evaluation_cpu_s": 3.375,
+      "mean_final_ce": 0.106315,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.43,
+          "expired": 0.73,
+          "conflict_rate": 0.0635593220338983,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.55,
+          "expired": 0.71,
+          "conflict_rate": 0.08781558726673985,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.25,
+          "expired": 0.81,
+          "conflict_rate": 0.03849518810148731,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.09,
+          "expired": 0.83,
+          "conflict_rate": 0.04875217643644805,
+          "decisions": 14100
+        },
+        "pause": {
+          "deliveries": 32.05,
+          "expired": 1.1,
+          "conflict_rate": 0.04849012775842044,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 11221,
+      "model": "r2",
+      "parameters": 101873,
+      "train_cpu_s": 26.281,
+      "evaluation_cpu_s": 3.062,
+      "mean_final_ce": 0.109388,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.44,
+          "expired": 0.72,
+          "conflict_rate": 0.0635593220338983,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.52,
+          "expired": 0.72,
+          "conflict_rate": 0.08899233296823658,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.27,
+          "expired": 0.79,
+          "conflict_rate": 0.04015129473377946,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.06,
+          "expired": 0.84,
+          "conflict_rate": 0.046633634508889535,
+          "decisions": 14100
+        },
+        "pause": {
+          "deliveries": 31.99,
+          "expired": 1.11,
+          "conflict_rate": 0.05154937735302635,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 11221,
+      "model": "r4",
+      "parameters": 101873,
+      "train_cpu_s": 28.812,
+      "evaluation_cpu_s": 2.828,
+      "mean_final_ce": 0.088445,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.5,
+          "expired": 0.72,
+          "conflict_rate": 0.06042553191489362,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.57,
+          "expired": 0.73,
+          "conflict_rate": 0.08386206896551725,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.37,
+          "expired": 0.76,
+          "conflict_rate": 0.038696537678207736,
+          "decisions": 16200
+        },
+        "missed": {
+          "deliveries": 32.18,
+          "expired": 0.8,
+          "conflict_rate": 0.045428072218986607,
+          "decisions": 14100
+        },
+        "pause": {
+          "deliveries": 32.08,
+          "expired": 1.08,
+          "conflict_rate": 0.048999710060887214,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 11221,
+      "model": "cfc",
+      "parameters": 99345,
+      "train_cpu_s": 14.922,
+      "evaluation_cpu_s": 2.953,
+      "mean_final_ce": 0.09023,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9155029585798816,
+          "revisit_rate": 0.1625,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8182840236686391,
+          "revisit_rate": 0.1605,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8814792899408284,
+          "revisit_rate": 0.10493827160493827,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.7985798816568047,
+          "revisit_rate": 0.07099290780141844,
+          "decisions": 14100
+        },
+        "pause": {
+          "coverage": 0.7700591715976332,
+          "revisit_rate": 0.06540740740740741,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 11221,
+      "model": "r1",
+      "parameters": 101425,
+      "train_cpu_s": 20.594,
+      "evaluation_cpu_s": 3.172,
+      "mean_final_ce": 0.069593,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9107100591715976,
+          "revisit_rate": 0.167,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8167455621301775,
+          "revisit_rate": 0.162125,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8796449704142012,
+          "revisit_rate": 0.10685185185185185,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.8010059171597633,
+          "revisit_rate": 0.06808510638297872,
+          "decisions": 14100
+        },
+        "pause": {
+          "coverage": 0.7679881656804733,
+          "revisit_rate": 0.068,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 11221,
+      "model": "r2",
+      "parameters": 101425,
+      "train_cpu_s": 21.391,
+      "evaluation_cpu_s": 3.047,
+      "mean_final_ce": 0.063866,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9131952662721894,
+          "revisit_rate": 0.16466666666666666,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8200591715976331,
+          "revisit_rate": 0.158625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8785798816568048,
+          "revisit_rate": 0.10796296296296297,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.7994082840236686,
+          "revisit_rate": 0.07,
+          "decisions": 14100
+        },
+        "pause": {
+          "coverage": 0.7717159763313609,
+          "revisit_rate": 0.06333333333333334,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 11221,
+      "model": "r4",
+      "parameters": 101425,
+      "train_cpu_s": 28.188,
+      "evaluation_cpu_s": 4.359,
+      "mean_final_ce": 0.045645,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9144378698224852,
+          "revisit_rate": 0.1635,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.814792899408284,
+          "revisit_rate": 0.1641875,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8779289940828402,
+          "revisit_rate": 0.10864197530864197,
+          "decisions": 16200
+        },
+        "missed": {
+          "coverage": 0.8046745562130178,
+          "revisit_rate": 0.06368794326241135,
+          "decisions": 14100
+        },
+        "pause": {
+          "coverage": 0.7680473372781065,
+          "revisit_rate": 0.06792592592592593,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 12321,
+      "model": "cfc",
+      "parameters": 99793,
+      "train_cpu_s": 19.656,
+      "evaluation_cpu_s": 3.094,
+      "mean_final_ce": 0.157769,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.75,
+          "expired": 0.64,
+          "conflict_rate": 0.06522956326987682,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.77,
+          "expired": 0.67,
+          "conflict_rate": 0.09224489795918367,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.6,
+          "expired": 0.71,
+          "conflict_rate": 0.04065273403950759,
+          "decisions": 16000
+        },
+        "missed": {
+          "deliveries": 32.41,
+          "expired": 0.77,
+          "conflict_rate": 0.041317538283733024,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.32,
+          "expired": 1.02,
+          "conflict_rate": 0.05582593758946464,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 12321,
+      "model": "r1",
+      "parameters": 101873,
+      "train_cpu_s": 25.75,
+      "evaluation_cpu_s": 3.75,
+      "mean_final_ce": 0.125257,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.65,
+          "expired": 0.72,
+          "conflict_rate": 0.059338796270132804,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.74,
+          "expired": 0.7,
+          "conflict_rate": 0.0923202614379085,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.44,
+          "expired": 0.85,
+          "conflict_rate": 0.042693409742120346,
+          "decisions": 16000
+        },
+        "missed": {
+          "deliveries": 32.34,
+          "expired": 0.82,
+          "conflict_rate": 0.04868913857677903,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.21,
+          "expired": 1.14,
+          "conflict_rate": 0.04832175925925926,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 12321,
+      "model": "r2",
+      "parameters": 101873,
+      "train_cpu_s": 27.547,
+      "evaluation_cpu_s": 4.188,
+      "mean_final_ce": 0.117595,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.73,
+          "expired": 0.69,
+          "conflict_rate": 0.06133933595948227,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.79,
+          "expired": 0.67,
+          "conflict_rate": 0.09221980413492926,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.52,
+          "expired": 0.82,
+          "conflict_rate": 0.040459110473457675,
+          "decisions": 16000
+        },
+        "missed": {
+          "deliveries": 32.33,
+          "expired": 0.86,
+          "conflict_rate": 0.04860511935576647,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.32,
+          "expired": 1.08,
+          "conflict_rate": 0.04826589595375722,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "warehouse",
+      "seed": 12321,
+      "model": "r4",
+      "parameters": 101873,
+      "train_cpu_s": 38.516,
+      "evaluation_cpu_s": 5.156,
+      "mean_final_ce": 0.11023,
+      "metrics": {
+        "mixed": {
+          "deliveries": 32.6,
+          "expired": 0.72,
+          "conflict_rate": 0.06563814866760169,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "deliveries": 32.74,
+          "expired": 0.71,
+          "conflict_rate": 0.1011326860841424,
+          "decisions": 16000
+        },
+        "jitter": {
+          "deliveries": 32.52,
+          "expired": 0.8,
+          "conflict_rate": 0.044558697514995714,
+          "decisions": 16000
+        },
+        "missed": {
+          "deliveries": 32.37,
+          "expired": 0.83,
+          "conflict_rate": 0.05136298421807747,
+          "decisions": 14400
+        },
+        "pause": {
+          "deliveries": 32.22,
+          "expired": 1.16,
+          "conflict_rate": 0.05408515535097814,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 12321,
+      "model": "cfc",
+      "parameters": 99345,
+      "train_cpu_s": 20.562,
+      "evaluation_cpu_s": 3.422,
+      "mean_final_ce": 0.083937,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9242011834319527,
+          "revisit_rate": 0.15411111111111112,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8165680473372781,
+          "revisit_rate": 0.1620625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8697041420118343,
+          "revisit_rate": 0.1059375,
+          "decisions": 16000
+        },
+        "missed": {
+          "coverage": 0.8157988165680473,
+          "revisit_rate": 0.06986111111111111,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.773491124260355,
+          "revisit_rate": 0.060814814814814815,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 12321,
+      "model": "r1",
+      "parameters": 101425,
+      "train_cpu_s": 18.562,
+      "evaluation_cpu_s": 3.375,
+      "mean_final_ce": 0.065299,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9236686390532545,
+          "revisit_rate": 0.15461111111111112,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8084615384615385,
+          "revisit_rate": 0.170625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8711242603550295,
+          "revisit_rate": 0.1044375,
+          "decisions": 16000
+        },
+        "missed": {
+          "coverage": 0.8146153846153846,
+          "revisit_rate": 0.07125,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7745562130177515,
+          "revisit_rate": 0.05948148148148148,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 12321,
+      "model": "r2",
+      "parameters": 101425,
+      "train_cpu_s": 28.844,
+      "evaluation_cpu_s": 4.0,
+      "mean_final_ce": 0.057192,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9268639053254438,
+          "revisit_rate": 0.1516111111111111,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8193491124260355,
+          "revisit_rate": 0.159125,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8689349112426036,
+          "revisit_rate": 0.10675,
+          "decisions": 16000
+        },
+        "missed": {
+          "coverage": 0.816094674556213,
+          "revisit_rate": 0.06951388888888889,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7758579881656805,
+          "revisit_rate": 0.05785185185185185,
+          "decisions": 13500
+        }
+      }
+    },
+    {
+      "scenario": "patrol",
+      "seed": 12321,
+      "model": "r4",
+      "parameters": 101425,
+      "train_cpu_s": 32.609,
+      "evaluation_cpu_s": 5.266,
+      "mean_final_ce": 0.039666,
+      "metrics": {
+        "mixed": {
+          "coverage": 0.9207100591715977,
+          "revisit_rate": 0.15738888888888888,
+          "decisions": 18000
+        },
+        "fixed50": {
+          "coverage": 0.8118343195266272,
+          "revisit_rate": 0.1670625,
+          "decisions": 16000
+        },
+        "jitter": {
+          "coverage": 0.8727810650887574,
+          "revisit_rate": 0.1026875,
+          "decisions": 16000
+        },
+        "missed": {
+          "coverage": 0.8123668639053254,
+          "revisit_rate": 0.07388888888888889,
+          "decisions": 14400
+        },
+        "pause": {
+          "coverage": 0.7760355029585799,
+          "revisit_rate": 0.05762962962962963,
+          "decisions": 13500
+        }
+      }
+    }
+  ]
+}

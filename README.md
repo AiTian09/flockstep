@@ -100,7 +100,8 @@ four rounds inside one decision. It updates the temporal state once and
 reuses 2,080 additional weights across all rounds.
 In a [four-agent ranking test](docs/refinement.md#a-decision-that-needs-comparisons),
 all four chose correctly in 86.75% of teams with one round and 99.27% with
-four. A known sorting rule solves this diagnostic exactly.
+four. A known sorting rule solves this diagnostic exactly. Additional
+rounds showed no clear gain in [deliveries or coverage](docs/refinement.md#warehouse-and-patrol).
 
 ## Precision
 

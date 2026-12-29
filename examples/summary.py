@@ -64,7 +64,7 @@ def markdown(report):
     models = DEPTHS if depth else MODELS
     if depth:
         names = ["K=0", "K=1", "K=2", "K=4"]
-        comparisons = {"1 − 0": ("r1", "cfc"), "2 − 1": ("r2", "r1"), "4 − 1": ("r4", "r1")}
+        comparisons = {"1 - 0": ("r1", "cfc"), "2 - 1": ("r2", "r1"), "4 - 1": ("r4", "r1")}
     else:
         names = ["MLP", "GRU", "Fixed CfC", "CfC"]
         comparisons = {"CfC minus fixed": ("cfc", "fixed")}

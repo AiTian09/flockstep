@@ -24,7 +24,8 @@
 
 在[四人按顺位选资源](docs/refinement.md#a-decision-that-needs-comparisons)的合成实验中，
 同样的参数量下，四人全部选对的比例从一轮的 86.75% 提高到四轮的 99.27%。
-规则已知时直接排序就能全对。四轮的收益和成本都取决于任务。
+规则已知时直接排序就能全对。[仓库调度与巡检的对照](docs/refinement.md#warehouse-and-patrol)
+则没有显示多算几轮能稳定增加交付量或覆盖率。
 
 ## 直接运行
 
