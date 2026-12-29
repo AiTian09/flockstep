@@ -15,17 +15,17 @@ LAYERS = ("own", "peer", "option", "trunk", "left", "right", "time_a", "time_b",
 
 
 def _parameters(policy):
-    for name in LAYERS:
+    for name in LAYERS + (("refine",) if policy.refinement_steps else ()):
         layer = getattr(policy, name)
         yield layer.weight
         yield layer.bias
 
 
-def _prefix(schema, count):
+def _prefix(schema, count, depth):
     return PREFIX.pack(
         b"EMRL",
         1,
-        1,
+        2 if depth else 1,
         schema.identifier,
         *schema.dimensions,
         schema.max_peers,
@@ -33,31 +33,37 @@ def _prefix(schema, count):
         schema.period_us,
         schema.reset_us,
         count,
-        0,
+        depth,
         0,
     )
 
 
 def export_model(policy: Policy, path: str | Path):
     if type(policy) is not Policy:
-        raise ValueError("EMRL v1 supports only the reference CfC actor")
+        raise ValueError("EMRL v1 supports only the reference CfC policies")
     values = np.concatenate(
         [p.detach().cpu().float().numpy().ravel() for p in _parameters(policy)]
     ).astype("<f4", copy=False)
     if values.nbytes > 5_000_000 or not np.isfinite(values).all():
         raise ValueError("Invalid or oversized weights")
-    prefix = _prefix(policy.schema, values.size)
+    prefix = _prefix(policy.schema, values.size, policy.refinement_steps)
     payload = values.tobytes()
     crc = zlib.crc32(payload, zlib.crc32(prefix))
     Path(path).write_bytes(prefix + struct.pack("<I", crc) + payload)
 
 
 def load_model(path: str | Path, schema: Schema) -> Policy:
-    policy = Policy(schema)
-    count = sum(p.numel() for p in _parameters(policy))
     with open(path, "rb") as f:
-        data = f.read(65 + count * 4)
-    if len(data) != 64 + count * 4 or data[:60] != _prefix(schema, count):
+        header = f.read(64)
+        if len(header) != 64:
+            raise ValueError("Truncated model header")
+        depth = struct.unpack_from("<I", header, 52)[0]
+        policy = Policy(schema, refinement_steps=depth)
+        count = sum(p.numel() for p in _parameters(policy))
+        if header[:60] != _prefix(schema, count, depth):
+            raise ValueError("Unexpected model layout or feature schema")
+        data = header + f.read(1 + count * 4)
+    if len(data) != 64 + count * 4:
         raise ValueError("Unexpected model layout or feature schema")
     if zlib.crc32(data[64:], zlib.crc32(data[:60])) != struct.unpack_from("<I", data, 60)[0]:
         raise ValueError("Model CRC mismatch")

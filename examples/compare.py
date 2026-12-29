@@ -1,4 +1,4 @@
-"""Equal-budget PyTorch baselines. Only the standard CfC actor is deployable."""
+"""Matched PyTorch baselines and an optional tied readout depth comparison."""
 
 import argparse
 import json
@@ -7,11 +7,13 @@ from time import process_time
 
 import numpy as np
 import torch
+from edge_marl.format import export_model
 from edge_marl.imitation import fit
 from edge_marl.policy import Policy
 from torch import nn
 
 from .evaluate import rollout
+from .summary import DEPTHS
 from .train import demonstrations
 from .worlds import WORLDS
 
@@ -69,6 +71,8 @@ def initialize(schema, kind, seed):
     # Use identical initial weights for the shared encoders and score head
     # even when each cell consumes a different number of random draws.
     torch.manual_seed(seed)
+    if kind in DEPTHS:
+        return Policy(schema, refinement_steps=DEPTHS[kind])
     template = Policy(schema)
     torch.manual_seed(seed)
     actor = ACTORS[kind](schema)
@@ -88,6 +92,9 @@ def compare(args):
         "horizon": 80,
         "seeds": [7921 + 1100 * i for i in range(args.seeds)],
     }
+    kinds = DEPTHS if args.refinement else ACTORS
+    if args.refinement:
+        config["refinement_steps"] = DEPTHS
     path = args.out / "results.json"
     report = {"config": config, "runs": []}
     if args.resume and path.exists():
@@ -101,7 +108,7 @@ def compare(args):
     for seed in config["seeds"]:
         for name, scenario in WORLDS.items():
             data = None
-            for kind in ACTORS:
+            for kind in kinds:
                 if (name, seed, kind) in done:
                     continue
                 if data is None:
@@ -110,6 +117,10 @@ def compare(args):
                 start = process_time()
                 ce = fit(actor, data, args.steps, config["batch"], seed)
                 train_seconds = process_time() - start
+                if args.refinement and seed == config["seeds"][0]:
+                    folder = args.out / kind
+                    folder.mkdir(exist_ok=True)
+                    export_model(actor, folder / f"{name}.emrl")
                 scores = {}
                 start = process_time()
                 for mode in SCHEDULES:
@@ -142,12 +153,15 @@ def compare(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("artifacts/comparison"))
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--refinement", action="store_true", help="Test 0, 1, 2 and 4 inner rounds")
     parser.add_argument("--steps", type=int, default=640)
     parser.add_argument("--worlds", type=int, default=100)
     parser.add_argument("--seeds", type=int, default=5)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.out is None:
+        args.out = Path("artifacts") / ("refinement" if args.refinement else "comparison")
     if min(args.steps, args.worlds, args.seeds) <= 0:
         parser.error("Expected positive steps, worlds and seeds")
     torch.set_num_threads(1)

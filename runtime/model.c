@@ -38,13 +38,14 @@ static uint32_t file_crc(const unsigned char *p, size_t size) {
 
 /* Fixed ordering makes tensor offsets derivable instead of trusting offsets
    supplied by the file. All dimensions are bounded before reaching here. */
-static size_t layout(const em_config *c, em_layer *layers, const float *params) {
+static size_t layout(const em_config *c, int layer_count, em_layer *layers,
+                     const float *params) {
     const uint32_t inputs[EM_LAYERS] = {
-        c->self_size, c->peer_size, c->option_size, 210, 128, 128, 128, 128, 160, 32
+        c->self_size, c->peer_size, c->option_size, 210, 128, 128, 128, 128, 160, 32, 64
     };
-    const uint32_t outputs[EM_LAYERS] = {32, 16, 32, 128, 128, 128, 128, 128, 32, 1};
+    const uint32_t outputs[EM_LAYERS] = {32, 16, 32, 128, 128, 128, 128, 128, 32, 1, 32};
     size_t offset = 0;
-    for (int i = 0; i < EM_LAYERS; ++i) {
+    for (int i = 0; i < layer_count; ++i) {
         size_t n = inputs[i] * outputs[i];
         if (layers) {
             layers[i].inputs = inputs[i];
@@ -64,9 +65,13 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
     if (!data || !expected_schema) return EM_INVALID;
     const unsigned char *p = data;
     if (size < 64 || size > EM_MAX_FILE || memcmp(p, "EMRL", 4) ||
-        read32(p + 4) != 1 || read32(p + 8) != 1 ||
-        read32(p + 52) != 0 || read32(p + 56) != 0)
+        read32(p + 4) != 1 || read32(p + 56) != 0)
         return EM_FORMAT;
+    uint32_t architecture = read32(p + 8), steps = read32(p + 52);
+    if (!((architecture == 1 && steps == 0) ||
+          (architecture == 2 && steps >= 1 && steps <= 4)))
+        return EM_FORMAT;
+    int layer_count = steps ? EM_LAYERS : EM_REFINE;
 
     em_config c = {
         read32(p + 12) | ((uint64_t)read32(p + 16) << 32),
@@ -79,7 +84,7 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
         c.max_peers > EM_MAX_PEERS || !c.max_options || c.max_options > EM_MAX_OPTIONS ||
         !c.period_us || c.reset_us < c.period_us)
         return EM_FORMAT;
-    size_t count = layout(&c, NULL, NULL);
+    size_t count = layout(&c, layer_count, NULL, NULL);
     if (count != read32(p + 48) || size != 64 + 4 * count ||
         file_crc(p, size) != read32(p + 60))
         return EM_FORMAT;
@@ -93,6 +98,7 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
         return EM_MEMORY;
     }
     m->config = c;
+    m->refinement_steps = steps;
     m->count = count;
     for (size_t i = 0; i < count; ++i) {
         uint32_t bits = read32(p + 64 + 4 * i);
@@ -104,12 +110,12 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
         }
         m->params[i] = f;
     }
-    layout(&c, m->layer, m->params);
+    layout(&c, layer_count, m->layer, m->params);
 #ifdef EM_AVX2
     /* Transpose small output blocks once so each lane accumulates a distinct
        neuron. The portable file and the model's memory budget stay unchanged. */
     float block[32 * EM_MAX_FEATURES];
-    for (int i = 0; i < EM_LAYERS; ++i) {
+    for (int i = 0; i < layer_count; ++i) {
         const em_layer *l = &m->layer[i];
         if (l->outputs < 16) continue;
         uint32_t width = l->outputs == 16 ? 16 : 32;

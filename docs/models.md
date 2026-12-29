@@ -1,7 +1,7 @@
 # Policies and EMRL v1
 
 The [PyTorch policy](../python/edge_marl/policy.py) and
-[C17 runtime](runtime.md) share a fixed network. Each task supplies its own
+[C17 runtime](runtime.md) share a temporal cell and a scoring head. Each task supplies its own
 feature contract and trained weights. One policy serves all agents in a task.
 
 ## Feature contract
@@ -77,13 +77,13 @@ parameters. All numbers are little-endian. Offsets are in bytes.
 | Offset | Type | Field |
 | ---: | --- | --- |
 | 0 | 4 bytes | ASCII `EMRL` |
-| 4, 8 | 2 × u32 | Version and network selector, both 1 |
+| 4, 8 | 2 × u32 | Version 1, network selector 1 (base) or 2 (refinement) |
 | 12 | u64 | Schema ID |
 | 20, 24, 28 | 3 × u32 | Self width S, peer width R, option width O |
 | 32, 36 | 2 × u32 | Maximum peers, maximum options including wait |
 | 40, 44 | 2 × u32 | `period_us`, `reset_us` |
 | 48 | u32 | Parameter count N including biases |
-| 52, 56 | 2 × u32 | Reserved, both zero |
+| 52, 56 | 2 × u32 | Refinement depth K, then reserved zero |
 | 60 | u32 | `zlib.crc32(data[:60] + data[64:])` |
 | 64 | N × f32 | Weights and biases in the order below |
 
@@ -102,6 +102,12 @@ floats. There are no tensor offsets or padding.
 | `trunk` | 210 → 128 |
 | `left`, `right`, `time_a`, `time_b` | 128 → 128 each |
 | `score`, `out` | 160 → 32, 32 → 1 |
+| `refine` (selector 2 only) | 64 → 32 |
+
+Selector 1 requires K = 0. Its bytes are unchanged. Selector 2 requires
+1 ≤ K ≤ 4 and appends exactly 2,080 parameters. A loader supporting only
+selector 1 will reject a refined model. The public C function signatures
+and per-agent state layout are identical for both selectors.
 
 The three encoders use tanh. Concatenate the self encoding, mean visible
 peer encoding, visible fraction of peer capacity, mean legal option encoding
@@ -113,8 +119,18 @@ embedding `e`, the network uses the same updated hidden state to score it.
 u = tanh(trunk(concat(z, previous_hidden)))
 g = sigmoid(time_a(u) * dt + time_b(u))
 h = (1 - g) * tanh(left(u)) + g * tanh(right(u))
-logit(e) = out(tanh(score(concat(h, e))))
+anchor[i] = score(concat(h, e[i]))
+v[i] = tanh(anchor[i])
+repeat K times:
+    m = mean(v[i] over legal candidates, including wait)
+    v[i] = tanh(anchor[i] + refine(concat(v[i], m)))
+logit[i] = out(v[i])
 ```
+
+Only `h` persists until the next decision. All candidates in a round use
+the same frozen mean, computed separately for each agent. The optional
+rounds reuse one affine layer and never advance the clock. Training and
+inference use the same fixed depth. See the [depth experiment](refinement.md).
 
 ## Add a task
 

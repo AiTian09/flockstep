@@ -95,6 +95,10 @@ policies on the same synthetic demonstrations and five clock schedules.
 Across five training seeds, the paired intervals for the effect of elapsed
 time on deliveries and coverage included zero under every schedule.
 
+An optional [candidate refinement loop](docs/refinement.md) runs up to
+four rounds inside one decision. It updates the temporal state once and
+reuses 2,080 additional weights across all rounds.
+
 ## Scope
 
 This is an early release for discrete candidate selection. The example

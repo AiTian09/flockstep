@@ -14,9 +14,12 @@ def masked_mean(x: Tensor, mask: Tensor) -> Tensor:
 class Policy(nn.Module):
     hidden_size = 128
 
-    def __init__(self, schema: Schema):
+    def __init__(self, schema: Schema, *, refinement_steps: int = 0):
         super().__init__()
+        if type(refinement_steps) is not int or not 0 <= refinement_steps <= 4:
+            raise ValueError("Expected an integer refinement depth from 0 to 4")
         self.schema = schema
+        self.refinement_steps = refinement_steps
         own, peer, option = schema.dimensions
         self.own = nn.Linear(own, 32)
         self.peer = nn.Linear(peer, 16)
@@ -24,6 +27,8 @@ class Policy(nn.Module):
         self._build_cell()
         self.score = nn.Linear(128 + 32, 32)
         self.out = nn.Linear(32, 1)
+        if refinement_steps:
+            self.refine = nn.Linear(64, 32)
 
     def _build_cell(self):
         self.trunk = nn.Linear(82 + self.hidden_size, 128)
@@ -70,7 +75,14 @@ class Policy(nn.Module):
         )
         h = self.recurrent(z, hidden, dt)
         pair = torch.cat([h[:, None, :].expand(-1, encoded.size(1), -1), encoded], 2)
-        logits = self.out(self.score(pair).tanh()).squeeze(-1)
+        # Only h persists. Each round reads the same clock update and the
+        # previous round's legal candidates, including the wait action.
+        anchor = self.score(pair)
+        latent = anchor.tanh()
+        for _ in range(self.refinement_steps):
+            pooled = masked_mean(latent, legal)[:, None, :].expand_as(latent)
+            latent = (anchor + self.refine(torch.cat([latent, pooled], 2))).tanh()
+        logits = self.out(latent).squeeze(-1)
         return logits.masked_fill(~legal, torch.finfo(logits.dtype).min), h
 
     def sequence(self, own, peers, peer_mask, options, legal, hidden, dt, active):

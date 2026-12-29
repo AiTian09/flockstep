@@ -80,6 +80,9 @@ commit. It excludes the host simulation, input construction and logging.
 
 [AVX2 + FMA CSV](data/avx-wall.csv) · [Portable CSV](data/portable-wall.csv)
 
+These figures predate the optional refinement head. The two original model
+files are unchanged. The newer x64 model descriptor adds 32 bytes per
+loaded model. See [refinement](refinement.md) for current measurements.
 The builds were measured separately on a shared desktop under varying load.
 The two P99 targets were met by the optimized build in this run. Latency
 can spike, and the results do not guarantee a deadline. The four-phase CSV

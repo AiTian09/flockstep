@@ -6,7 +6,7 @@
 
 enum {
     EM_SELF, EM_PEER, EM_OPTION, EM_TRUNK, EM_LEFT, EM_RIGHT,
-    EM_TIME_A, EM_TIME_B, EM_SCORE, EM_OUT, EM_LAYERS
+    EM_TIME_A, EM_TIME_B, EM_SCORE, EM_OUT, EM_REFINE, EM_LAYERS
 };
 
 typedef struct {
@@ -16,6 +16,7 @@ typedef struct {
 
 struct em_model {
     em_config config;
+    uint32_t refinement_steps;
     em_layer layer[EM_LAYERS];
     float *params;
     size_t count;
