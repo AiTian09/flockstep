@@ -83,6 +83,29 @@ static int activate_layer(const em_layer *l, float *out, const float *base, cons
     return 1;
 }
 
+#ifndef EM_AVX2
+/* Reuse each input across adjacent outputs. Preserve dot_add's four
+   independent sums and apply the scalar tail after their reduction. */
+static inline void hidden_product(const em_layer *l, const float *x, float *out) {
+    const uint32_t n = l->inputs;
+    for (uint32_t row = 0; row < EM_HIDDEN; row += EM_HIDDEN_GROUP) {
+        const float *w = l->weights + row * n;
+        float sums[4][EM_HIDDEN_GROUP] = {0};
+        uint32_t i = 0;
+        for (; i + 4 <= n; i += 4) {
+            for (uint32_t k = 0; k < 4; ++k)
+                for (uint32_t j = 0; j < EM_HIDDEN_GROUP; ++j)
+                    sums[k][j] += w[(i + k) * EM_HIDDEN_GROUP + j] * x[i + k];
+        }
+        for (uint32_t j = 0; j < EM_HIDDEN_GROUP; ++j) {
+            float y = (sums[0][j] + sums[2][j]) + (sums[1][j] + sums[3][j]);
+            for (uint32_t k = i; k < n; ++k) y += w[k * EM_HIDDEN_GROUP + j] * x[k];
+            out[row + j] = y + l->bias[row + j];
+        }
+    }
+}
+#endif
+
 static int dense(const em_layer *l, const float *input, float *out, int activate) {
     if (l->scales) {
         if (!em_int8_dense(l->quantized, l->scales, l->bias,
@@ -100,13 +123,16 @@ static int dense(const em_layer *l, const float *input, float *out, int activate
             for (uint32_t i = 0; i < l->outputs; i += 32)
                 block_product(l->weights + i * l->inputs, input, l->bias + i,
                               l->inputs, 4, out + i);
+#else
+    if (l->outputs == EM_HIDDEN) {
+        hidden_product(l, input, out);
+#endif
         if (activate) return activate_layer(l, out, out, NULL);
         for (uint32_t i = 0; i < l->outputs; ++i) {
             if (!isfinite(out[i])) return 0;
         }
         return 1;
     }
-#endif
     for (uint32_t i = 0; i < l->outputs; ++i) {
         const float *w = l->weights + i * l->inputs;
         float y = dot(w, input, l->inputs) + l->bias[i];

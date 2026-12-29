@@ -9,6 +9,10 @@ enum {
     EM_TIME_A, EM_TIME_B, EM_SCORE, EM_OUT, EM_REFINE, EM_LAYERS
 };
 
+/* Portable FP32 hidden projections store weights as [group][input][lane]. */
+enum { EM_HIDDEN_GROUP = 8 };
+_Static_assert(EM_HIDDEN % EM_HIDDEN_GROUP == 0, "Incomplete hidden projection group");
+
 typedef struct {
     union {
         const float *weights;

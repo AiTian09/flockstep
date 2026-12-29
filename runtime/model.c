@@ -56,6 +56,19 @@ static size_t layout(em_model *m, int layer_count, int quantized) {
     return count;
 }
 
+/* Pack directly into the final FP32 layout. No transpose buffer at load. */
+static size_t weight_index(const em_layer *l, size_t j) {
+#ifdef EM_AVX2
+    if (l->outputs < 16) return j;
+    const size_t width = l->outputs == 16 ? 16 : 32;
+#else
+    if (l->outputs != EM_HIDDEN) return j;
+    const size_t width = EM_HIDDEN_GROUP;
+#endif
+    size_t row = j / l->inputs, col = j % l->inputs;
+    return ((row / width) * l->inputs + col) * width + row % width;
+}
+
 static em_status load_parameters(em_model *m, const unsigned char *p,
                                  int layer_count, int quantized) {
     float *dst = m->params;
@@ -81,9 +94,11 @@ static em_status load_parameters(em_model *m, const unsigned char *p,
             float f;
             memcpy(&f, &bits, sizeof f);
             if (!isfinite(f)) return EM_NUMERIC;
-            *dst++ = f;
+            size_t index = !quantized && j < n ? weight_index(l, j) : j;
+            dst[index] = f;
             p += 4;
         }
+        dst += n + l->outputs;
         if (!quantized) continue;
         for (uint32_t row = 0; row < l->outputs; ++row) {
             float s = l->scales[row];
@@ -147,23 +162,6 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
         em_model_free(m);
         return rc;
     }
-#ifdef EM_AVX2
-    /* Transpose small output blocks once so each lane accumulates a distinct
-       neuron. The portable file and the model's memory budget stay unchanged. */
-    float block[32 * EM_MAX_FEATURES];
-    for (int i = 0; i < layer_count; ++i) {
-        const em_layer *l = &m->layer[i];
-        if (quantized || l->outputs < 16) continue;
-        uint32_t width = l->outputs == 16 ? 16 : 32;
-        for (uint32_t j = 0; j < l->outputs; j += width) {
-            const float *src = l->weights + j * l->inputs;
-            for (uint32_t k = 0; k < l->inputs; ++k)
-                for (uint32_t r = 0; r < width; ++r)
-                    block[k * width + r] = src[r * l->inputs + k];
-            memcpy(m->params + (src - m->params), block, width * l->inputs * sizeof(float));
-        }
-    }
-#endif
     *out = m;
     return EM_OK;
 }

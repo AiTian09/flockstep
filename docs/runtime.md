@@ -21,6 +21,13 @@ candidate channels separately. With 15 legal choices plus wait, this reduces
 that layer from 81,920 to 20,480 multiply-adds. INT8 still uses each full
 pair to determine the input scale.
 
+The portable build also computes the 128-output FP32 layers in groups of
+eight, preserving the four partial sums per neuron. Both builds pack
+weights directly into their final internal layout during model loading.
+This removes the AVX2 loader's 32 KiB transpose buffer. The file layout
+and the amount of persistent model storage stay the same. Always load
+each file with the library that will execute it.
+
 With AVX2 enabled, `-DEM_FAST_TANH=ON` also enables an approximate vector
 `tanh` for FP32 hidden layers. This switch defaults to off. It leaves the
 clock sigmoid and INT8 path unchanged. Rounding can affect close decisions,
