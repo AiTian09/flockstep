@@ -92,6 +92,8 @@ The [controlled waiting experiment](docs/results.md#is-waiting-useful)
 keeps the policy fixed and tests when an action should be deferred.
 The [matched comparison](docs/comparison.md) runs MLP, GRU and two CfC
 policies on the same synthetic demonstrations and five clock schedules.
+Across five training seeds, the paired intervals for the effect of elapsed
+time on deliveries and coverage included zero under every schedule.
 
 ## Scope
 

@@ -5,6 +5,63 @@ be solved using the current observation alone. This experiment asks a
 narrower question. On two synthetic imitation tasks, what changes when the
 policy receives elapsed time?
 
+## Results
+
+Across [40 fits](data/comparison.json) and 3,119,200 simulated decisions,
+neither task showed a consistent primary benefit from a variable clock.
+The mixed schedule gave the following means over five training seeds.
+
+| Four-agent outcome | MLP | GRU | Fixed CfC | CfC |
+| --- | ---: | ---: | ---: | ---: |
+| Warehouse deliveries per world | 32.636 | 32.630 | 32.622 | 32.634 |
+| Rejected bids / bids | 7.50% | 6.94% | 7.13% | 7.07% |
+| Patrol coverage | 92.02% | 92.07% | 92.08% | 92.09% |
+
+For CfC minus fixed CfC the paired 95% interval was −0.022 to +0.046
+deliveries, and −0.086 to +0.122 percentage points of coverage. Both
+intervals include zero on all five schedules. The same applies to CfC
+versus MLP and CfC versus GRU on these two mixed-schedule outcomes.
+This experiment leaves small effects unresolved. Each teacher can make
+its choice from the current frame.
+
+<details>
+<summary>All schedules and metrics, including paired 95% intervals</summary>
+
+Rates and coverage are fractions. Each difference uses unrounded values.
+
+| Task | Clock | Metric | MLP | GRU | Fixed CfC | CfC | CfC minus fixed |
+|---|---|---|---:|---:|---:|---:|---:|
+| warehouse | mixed | deliveries | 32.6360 | 32.6300 | 32.6220 | 32.6340 | +0.0120 [-0.0225, +0.0465] |
+| warehouse | mixed | conflict_rate | 0.0750 | 0.0694 | 0.0713 | 0.0707 | -0.0006 [-0.0031, +0.0020] |
+| warehouse | mixed | expired | 0.6160 | 0.6260 | 0.6340 | 0.6380 | +0.0040 [-0.0028, +0.0108] |
+| warehouse | fixed50 | deliveries | 32.6680 | 32.6840 | 32.6680 | 32.6760 | +0.0080 [-0.0142, +0.0302] |
+| warehouse | fixed50 | conflict_rate | 0.1011 | 0.0956 | 0.0990 | 0.1000 | +0.0010 [-0.0021, +0.0040] |
+| warehouse | fixed50 | expired | 0.6400 | 0.6380 | 0.6480 | 0.6280 | -0.0200 [-0.0621, +0.0221] |
+| warehouse | jitter | deliveries | 32.4940 | 32.5060 | 32.4960 | 32.5060 | +0.0100 [-0.0096, +0.0296] |
+| warehouse | jitter | conflict_rate | 0.0511 | 0.0448 | 0.0458 | 0.0461 | +0.0003 [-0.0013, +0.0020] |
+| warehouse | jitter | expired | 0.6940 | 0.6940 | 0.7020 | 0.6940 | -0.0080 [-0.0302, +0.0142] |
+| warehouse | missed | deliveries | 32.2300 | 32.2420 | 32.2140 | 32.2120 | -0.0020 [-0.0426, +0.0386] |
+| warehouse | missed | conflict_rate | 0.0535 | 0.0478 | 0.0501 | 0.0499 | -0.0002 [-0.0016, +0.0012] |
+| warehouse | missed | expired | 0.7280 | 0.7300 | 0.7380 | 0.7500 | +0.0120 [-0.0016, +0.0256] |
+| warehouse | pause | deliveries | 32.2000 | 32.2120 | 32.2080 | 32.2300 | +0.0220 [-0.0240, +0.0680] |
+| warehouse | pause | conflict_rate | 0.0587 | 0.0543 | 0.0567 | 0.0569 | +0.0002 [-0.0027, +0.0031] |
+| warehouse | pause | expired | 1.0080 | 1.0260 | 1.0260 | 1.0200 | -0.0060 [-0.0302, +0.0182] |
+| patrol | mixed | coverage | 0.9202 | 0.9207 | 0.9208 | 0.9209 | +0.0002 [-0.0009, +0.0012] |
+| patrol | mixed | revisit_rate | 0.1580 | 0.1576 | 0.1575 | 0.1573 | -0.0002 [-0.0011, +0.0008] |
+| patrol | fixed50 | coverage | 0.8160 | 0.8165 | 0.8160 | 0.8168 | +0.0008 [-0.0010, +0.0027] |
+| patrol | fixed50 | revisit_rate | 0.1628 | 0.1623 | 0.1629 | 0.1620 | -0.0009 [-0.0028, +0.0011] |
+| patrol | jitter | coverage | 0.8803 | 0.8796 | 0.8792 | 0.8791 | -0.0001 [-0.0006, +0.0004] |
+| patrol | jitter | revisit_rate | 0.1070 | 0.1077 | 0.1081 | 0.1082 | +0.0001 [-0.0004, +0.0007] |
+| patrol | missed | coverage | 0.8070 | 0.8077 | 0.8073 | 0.8073 | +0.0001 [-0.0002, +0.0004] |
+| patrol | missed | revisit_rate | 0.0713 | 0.0705 | 0.0710 | 0.0709 | -0.0001 [-0.0004, +0.0003] |
+| patrol | pause | coverage | 0.7724 | 0.7721 | 0.7718 | 0.7721 | +0.0004 [-0.0011, +0.0018] |
+| patrol | pause | revisit_rate | 0.0624 | 0.0628 | 0.0632 | 0.0628 | -0.0004 [-0.0022, +0.0014] |
+
+</details>
+
+Regenerate the detailed table with
+`python -m examples.summary docs/data/comparison.json`.
+
 ## Matched training
 
 | PyTorch policy | Memory module | Warehouse parameters | Patrol parameters |

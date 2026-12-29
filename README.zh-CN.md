@@ -71,7 +71,8 @@ python -m unittest discover -s tests -v
 再指定 `--library` 和 `--check-reference`。
 
 [网络对照实验](docs/comparison.md)使用同一批示范、相同的训练更新次数，比较 MLP、GRU、
-固定时间输入的 CfC 和使用真实时间间隔的 CfC。当前只有标准 CfC 支持导出到 C 运行库。
+固定时间输入的 CfC 和使用真实时间间隔的 CfC。五个训练种子、五种调度下，两版 CfC
+在交付量和巡检覆盖率上的配对差值区间均包含零。这两个任务尚未显示时间输入的稳定收益。
 
 ## 当前边界
 
