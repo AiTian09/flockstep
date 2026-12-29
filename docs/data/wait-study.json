@@ -1,0 +1,228 @@
+{
+  "seed": 90031,
+  "worlds_per_team": 256,
+  "teams": {
+    "2": {
+      "metrics": {
+        "force_bid": {
+          "deliveries": 30.69140625,
+          "expired": 1.5234375,
+          "conflict_rate": 0.048578751164958064,
+          "decisions": 30720,
+          "rejected_bids": 1.62890625,
+          "bids": 33.53125
+        },
+        "wait": {
+          "deliveries": 30.67578125,
+          "expired": 1.58203125,
+          "conflict_rate": 0.013691990791227432,
+          "decisions": 30720,
+          "rejected_bids": 0.44140625,
+          "bids": 32.23828125
+        },
+        "last_tick": {
+          "deliveries": 30.69921875,
+          "expired": 1.55078125,
+          "conflict_rate": 0.01463473633284954,
+          "decisions": 30720,
+          "rejected_bids": 0.47265625,
+          "bids": 32.296875
+        }
+      },
+      "wait_minus_force": {
+        "deliveries": {
+          "mean_delta": -0.015625,
+          "ci95": [
+            -0.1171875,
+            0.08984375
+          ]
+        },
+        "expired": {
+          "mean_delta": 0.05859375,
+          "ci95": [
+            0.02734375,
+            0.09765625
+          ]
+        },
+        "rejected_bids": {
+          "mean_delta": -1.1875,
+          "ci95": [
+            -1.34765625,
+            -1.0234375
+          ]
+        }
+      },
+      "last_minus_wait": {
+        "deliveries": {
+          "mean_delta": 0.0234375,
+          "ci95": [
+            0.00390625,
+            0.046875
+          ]
+        },
+        "expired": {
+          "mean_delta": -0.03125,
+          "ci95": [
+            -0.0546875,
+            -0.0078125
+          ]
+        },
+        "rejected_bids": {
+          "mean_delta": 0.03125,
+          "ci95": [
+            0.0078125,
+            0.05859375
+          ]
+        }
+      }
+    },
+    "3": {
+      "metrics": {
+        "force_bid": {
+          "deliveries": 31.86328125,
+          "expired": 0.91015625,
+          "conflict_rate": 0.19328615149196635,
+          "decisions": 35840,
+          "rejected_bids": 7.89453125,
+          "bids": 40.84375
+        },
+        "wait": {
+          "deliveries": 31.82421875,
+          "expired": 0.99609375,
+          "conflict_rate": 0.04192920151220071,
+          "decisions": 35840,
+          "rejected_bids": 1.4296875,
+          "bids": 34.09765625
+        },
+        "last_tick": {
+          "deliveries": 31.9453125,
+          "expired": 0.890625,
+          "conflict_rate": 0.043671607753705814,
+          "decisions": 35840,
+          "rejected_bids": 1.49609375,
+          "bids": 34.2578125
+        }
+      },
+      "wait_minus_force": {
+        "deliveries": {
+          "mean_delta": -0.0390625,
+          "ci95": [
+            -0.13671875,
+            0.06640625
+          ]
+        },
+        "expired": {
+          "mean_delta": 0.0859375,
+          "ci95": [
+            0.0390625,
+            0.1328125
+          ]
+        },
+        "rejected_bids": {
+          "mean_delta": -6.46484375,
+          "ci95": [
+            -6.90244140625,
+            -6.01171875
+          ]
+        }
+      },
+      "last_minus_wait": {
+        "deliveries": {
+          "mean_delta": 0.12109375,
+          "ci95": [
+            0.078125,
+            0.16796875
+          ]
+        },
+        "expired": {
+          "mean_delta": -0.10546875,
+          "ci95": [
+            -0.14453125,
+            -0.0703125
+          ]
+        },
+        "rejected_bids": {
+          "mean_delta": 0.06640625,
+          "ci95": [
+            -0.00390625,
+            0.1328125
+          ]
+        }
+      }
+    },
+    "4": {
+      "metrics": {
+        "force_bid": {
+          "deliveries": 32.578125,
+          "expired": 0.4453125,
+          "conflict_rate": 0.3759861040746906,
+          "decisions": 46080,
+          "rejected_bids": 20.29296875,
+          "bids": 53.97265625
+        },
+        "wait": {
+          "deliveries": 32.61328125,
+          "expired": 0.5390625,
+          "conflict_rate": 0.0710239651416122,
+          "decisions": 46080,
+          "rejected_bids": 2.546875,
+          "bids": 35.859375
+        },
+        "last_tick": {
+          "deliveries": 32.77734375,
+          "expired": 0.390625,
+          "conflict_rate": 0.07680706668102984,
+          "decisions": 46080,
+          "rejected_bids": 2.78515625,
+          "bids": 36.26171875
+        }
+      },
+      "wait_minus_force": {
+        "deliveries": {
+          "mean_delta": 0.03515625,
+          "ci95": [
+            -0.0625,
+            0.1328125
+          ]
+        },
+        "expired": {
+          "mean_delta": 0.09375,
+          "ci95": [
+            0.05859375,
+            0.13671875
+          ]
+        },
+        "rejected_bids": {
+          "mean_delta": -17.74609375,
+          "ci95": [
+            -18.62119140625,
+            -16.89833984375
+          ]
+        }
+      },
+      "last_minus_wait": {
+        "deliveries": {
+          "mean_delta": 0.1640625,
+          "ci95": [
+            0.109375,
+            0.22265625
+          ]
+        },
+        "expired": {
+          "mean_delta": -0.1484375,
+          "ci95": [
+            -0.19140625,
+            -0.109375
+          ]
+        },
+        "rejected_bids": {
+          "mean_delta": 0.23828125,
+          "ci95": [
+            0.12880859375,
+            0.34765625
+          ]
+        }
+      }
+    }
+  }
+}

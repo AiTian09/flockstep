@@ -4,6 +4,14 @@
 
 [English](README.md) · [设计草案](DESIGN.zh-CN.md) · [C 接口](docs/runtime.md) · [模型格式](docs/models.md) · [实测与复现](docs/results.md)
 
+[![四人巡检第一张地图的轨迹和覆盖率对比](docs/patrol.png)](docs/patrol.html)
+
+下载仓库后直接打开 [docs/patrol.html](docs/patrol.html) 就能离线回放，不需要先安装依赖。
+页面支持中英文、逐步查看、调整速度和切换全部 32 张地图。上图显示第一张地图。
+在 32 张地图上，四人就近规则和学习策略的平均覆盖率分别为 66.38% 和 92.70%。
+
+## 独立时钟
+
 如果三个智能体分别每 25、50、100 ms 决策一次，宿主只提交当前到期的智能体。
 到第 100 ms，运行库会在同一批里分别使用 25、50、100 ms 三个时间差。
 没有到期的智能体保持原来的记忆。任意一行校验失败，整批时钟、记忆和输出都不提交。
@@ -48,10 +56,14 @@ python -m pip install -e ".[train]"
 python -m examples.evaluate
 python -m examples.train
 python -m examples.evaluate --models artifacts/models
+python -m examples.replay
+python -m examples.wait_study
 python -m unittest discover -s tests -v
 ```
 
 前一次评估使用仓库附带的权重，后一次使用本机训练的权重。训练脚本只用 CPU。
+回放命令将新页面写到 `artifacts/patrol.html`。等待实验保持模型不变，比较强制接单、
+允许等待以及最后一刻优先处理临期任务三种方案。
 如需让 C 和 PyTorch 在同一个世界里逐步对照，按[验证说明](docs/results.md)构建动态库，
 再指定 `--library` 和 `--check-reference`。
 

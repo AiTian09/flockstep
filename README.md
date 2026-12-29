@@ -5,6 +5,15 @@ Train in PyTorch, export once, then give each agent its own 512-byte hidden stat
 
 [中文](README.zh-CN.md) · [C API](docs/runtime.md) · [Models](docs/models.md) · [Measurements](docs/results.md) · [MIT](LICENSE)
 
+[![Patrol replay, world 1 of 32. Four agents with the same starting cells, controlled by a greedy rule and a learned policy.](docs/patrol.png)](docs/patrol.html)
+
+Open [docs/patrol.html](docs/patrol.html) locally for an interactive replay.
+It contains all 32 paired patrol worlds and runs offline. The preview shows
+the first world. Across all 32, four agents covered 66.38% of the grid
+with the greedy rule and 92.70% with the learned policy.
+
+## Independent clocks
+
 An agent might update every 25 ms while a teammate updates every 100 ms.
 Submit only the agents due at a particular instant. The runtime computes
 each time delta from that agent's last successful decision.
@@ -65,6 +74,7 @@ Use a Python 3.10+ environment in the repository root.
 python -m pip install -e ".[train]"
 python -m examples.train
 python -m examples.evaluate --models artifacts/models
+python -m examples.replay
 python -m unittest discover -s tests -v
 ```
 
@@ -73,6 +83,9 @@ without `--models` uses the checked-in weights. For the native comparison
 configure a shared library with `-DBUILD_SHARED_LIBS=ON`, then supply its
 file path to `--library` and add `--check-reference`. See the
 [commands and raw measurements](docs/results.md).
+
+The [controlled waiting experiment](docs/results.md#is-waiting-useful)
+keeps the policy fixed and tests when an action should be deferred.
 
 ## Scope
 

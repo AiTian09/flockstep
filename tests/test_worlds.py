@@ -8,6 +8,7 @@ from edge_marl.native import Decision
 
 from examples.evaluate import rollout
 from examples.train import demonstrations
+from examples.wait_study import Bidding
 from examples.worlds import Patrol, Warehouse
 
 
@@ -16,6 +17,28 @@ def setUpModule():
 
 
 class WorldTests(unittest.TestCase):
+    def test_deadline_exception_only_overrides_voluntary_waits(self):
+        from examples.contracts import WAREHOUSE
+
+        policy = Mock(hidden_size=128)
+        state = torch.zeros(4, 128)
+        # Wait is preferred on rows 0, 1 and 3. Row 2 already has a bid.
+        scores = torch.tensor([[3.0, 2.0, 1.0], [3.0, 2.0, 1.0], [1.0, 3.0, 2.0], [3.0, 2.0, 1.0]])
+        policy.side_effect = lambda *args: (scores.clone(), state)
+        options = torch.ones(4, 2, 16)
+        options[[0, 2, 3], 1, WAREHOUSE.option.index("deadline_left")] = 1 / 24
+        legal = torch.ones(4, 2, dtype=torch.bool)
+        legal[3] = False
+        scores[3, 1:] = -torch.inf
+        for mode, expected in (
+            ("force_bid", [1, 1, 1, 0]),
+            ("wait", [0, 0, 1, 0]),
+            ("last_tick", [2, 0, 1, 0]),
+        ):
+            y, h = Bidding(policy, mode)(None, None, None, options, legal, state, None)
+            self.assertIs(h, state)
+            self.assertEqual(y.argmax(1).tolist(), expected)
+
     def test_seed_replays_and_paired_events(self):
         for scenario, events in (
             (Warehouse, ("birth", "jobs", "priority", "visible")),

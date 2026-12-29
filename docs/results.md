@@ -26,6 +26,42 @@ simultaneously, one move contributes to coverage and the other to revisits.
 The small differences between expert and policy are descriptive. This run
 uses one training seed and does not establish a general advantage for CfC.
 
+Open the checked-in [replay](patrol.html) locally to inspect all 32
+four-agent patrol worlds. `python -m examples.replay` records a fresh
+copy in `artifacts/patrol.html`. Supply `--library` with the path to a shared
+library to use C instead of the PyTorch reference. Both backends produced
+the same positions at all 81 snapshots, including the starting positions.
+
+### Is waiting useful?
+
+The [paired wait study](data/wait-study.json) holds the learned policy fixed
+and changes only how the host treats voluntary waits. The first arm always
+bids on the highest-scoring legal order when one exists. The second accepts
+the model's decision. The third overrides a wait only if a legal order expires
+at the end of this simulation tick. In that case it bids on the highest-scoring
+expiring order. No controller can override an action mask.
+
+| Four vehicles, 256 paired worlds | Rejected bids / bids | Rejected per world | Deliveries | Expired |
+| --- | ---: | ---: | ---: | ---: |
+| Always bid if possible | 37.60% | 20.29 | 32.58 | 0.45 |
+| Allow wait | 7.10% | 2.55 | 32.61 | 0.54 |
+| Allow wait with a last-tick exception | 7.68% | 2.79 | 32.78 | 0.39 |
+
+The wait option reduced duplicate bids. Its paired delivery difference
+against forced bidding was only +0.035 orders per world (95% interval
+−0.063 to +0.133). The last-tick exception gained 0.164 deliveries per
+world over unrestricted waiting (0.109 to 0.223), with 0.238 more rejected
+bids per world (0.129 to 0.348).
+
+An exploratory run used seed 42100. The table uses a separate seed 90031
+plus team size, 80 ticks and 2,000 paired bootstrap samples of entire worlds.
+These intervals describe variation across synthetic worlds for one set of
+weights. They do not include variation from retraining. The deadline rule
+belongs to this example's host and has no effect on the C runtime.
+
+Run `python -m examples.wait_study --json artifacts/wait-study.json` to
+reproduce the 2-, 3- and 4-agent comparisons.
+
 ## Runtime measurements
 
 Windows x64, Intel Core i9-11900KF, MinGW GCC 16.2, CMake Release, one
