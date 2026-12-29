@@ -1,0 +1,93 @@
+"""Batched FP32 reference for the C17 actor."""
+
+import torch
+from torch import Tensor, nn
+
+from .schema import Schema
+
+
+def masked_mean(x: Tensor, mask: Tensor) -> Tensor:
+    count = mask.sum(1, keepdim=True).clamp_min(1)
+    return x.masked_fill(~mask[..., None], 0).sum(1) / count
+
+
+class Policy(nn.Module):
+    hidden_size = 128
+
+    def __init__(self, schema: Schema):
+        super().__init__()
+        self.schema = schema
+        own, peer, option = schema.dimensions
+        self.own = nn.Linear(own, 32)
+        self.peer = nn.Linear(peer, 16)
+        self.option = nn.Linear(option, 32)
+        self.trunk = nn.Linear(82 + self.hidden_size, 128)
+        self.left = nn.Linear(128, 128)
+        self.right = nn.Linear(128, 128)
+        self.time_a = nn.Linear(128, 128)
+        self.time_b = nn.Linear(128, 128)
+        self.score = nn.Linear(128 + 32, 32)
+        self.out = nn.Linear(32, 1)
+
+    def recurrent(self, z: Tensor, hidden: Tensor, dt: Tensor) -> Tensor:
+        # [B] would silently apply the wrong clock when B equals hidden_size.
+        if dt.shape != (z.shape[0], 1) or hidden.shape != (z.shape[0], self.hidden_size):
+            raise ValueError("Expected dt [B,1] and hidden [B,128]")
+        u = self.trunk(torch.cat([z, hidden], 1)).tanh()
+        gate = (self.time_a(u) * dt + self.time_b(u)).sigmoid()
+        return (1 - gate) * self.left(u).tanh() + gate * self.right(u).tanh()
+
+    def forward(self, own, peers, peer_mask, options, legal, hidden, dt):
+        """Score submitted options, prepending wait. dt is in model periods."""
+        batch = own.shape[0]
+        if peers.size(1) > self.schema.max_peers or options.size(1) >= self.schema.max_options:
+            raise ValueError("Input exceeds model capacity")
+        if peer_mask.shape != peers.shape[:2] or legal.shape != options.shape[:2]:
+            raise ValueError("A mask is missing a row or batch dimension")
+        if peer_mask.dtype != torch.bool or legal.dtype != torch.bool:
+            raise ValueError("Expected boolean masks")
+        # Mask before projection so ignored NaNs cannot poison the backward pass.
+        peers = peers.masked_fill(~peer_mask[..., None], 0)
+        options = options.masked_fill(~legal[..., None], 0)
+        wait = options.new_zeros(batch, 1, options.size(2))
+        wait[:, :, 0] = 1
+        options = torch.cat([wait, options], 1)
+        legal = torch.cat([legal.new_ones(batch, 1), legal], 1)
+
+        encoded = self.option(options).tanh()
+        z = torch.cat(
+            [
+                self.own(own).tanh(),
+                masked_mean(self.peer(peers).tanh(), peer_mask),
+                peer_mask.sum(1, keepdim=True) / max(1, self.schema.max_peers),
+                masked_mean(encoded, legal),
+                legal.sum(1, keepdim=True) / self.schema.max_options,
+            ],
+            1,
+        )
+        h = self.recurrent(z, hidden, dt)
+        pair = torch.cat([h[:, None, :].expand(-1, encoded.size(1), -1), encoded], 2)
+        logits = self.out(self.score(pair).tanh()).squeeze(-1)
+        return logits.masked_fill(~legal, torch.finfo(logits.dtype).min), h
+
+    def sequence(self, own, peers, peer_mask, options, legal, hidden, dt, active):
+        """Inactive timesteps leave memory untouched and emit zero logits."""
+        if dt.shape != (*own.shape[:2], 1) or active.shape != own.shape[:2]:
+            raise ValueError("Expected dt [B,T,1] and active [B,T]")
+        if active.dtype != torch.bool or not own.size(1):
+            raise ValueError("Expected a boolean activity mask and a nonempty sequence")
+        outputs = []
+        for t in range(own.size(1)):
+            use = active[:, t, None]
+            score, next_hidden = self(
+                own[:, t].masked_fill(~use, 0),
+                peers[:, t],
+                peer_mask[:, t] & use,
+                options[:, t],
+                legal[:, t] & use,
+                hidden,
+                dt[:, t].masked_fill(~use, 1),
+            )
+            hidden = torch.where(use, next_hidden, hidden)
+            outputs.append(score.masked_fill(~use, 0))
+        return torch.stack(outputs, 1), hidden

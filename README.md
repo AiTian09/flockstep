@@ -1,14 +1,15 @@
 # edge-marl
 
-A CPU-first framework for agents that share a neural policy and run on independent clocks.
+**One policy, independent clocks.** Run small recurrent agents on a CPU from C17.
+Train in PyTorch, export once, then give each agent its own 512-byte hidden state.
 
-[中文设计稿](DESIGN.zh-CN.md) · [MIT License](LICENSE)
+[中文](README.zh-CN.md) · [C API](docs/runtime.md) · [Models](docs/models.md) · [Measurements](docs/results.md) · [MIT](LICENSE)
 
-The first milestone pairs a C17 inference library with a PyTorch reference.
-Each agent keeps its own recurrent state. The host submits only agents that
-are ready to act, along with their observations and available actions.
+An agent might update every 25 ms while a teammate updates every 100 ms.
+Submit only the agents due at a particular instant. The runtime computes
+each time delta from that agent's last successful decision.
 
-| Simulated time | Agent A | Agent B | Agent C |
+| Host time | A | B | C |
 | ---: | ---: | ---: | ---: |
 | 0 ms | initial | initial | initial |
 | 25 ms | 25 ms | — | — |
@@ -16,12 +17,68 @@ are ready to act, along with their observations and available actions.
 | 75 ms | 25 ms | — | — |
 | 100 ms | 25 ms | 50 ms | 100 ms |
 
-At 100 ms a single call advances three different clocks. Reordering the
-batch must preserve each agent's decision and memory.
+At 100 ms the same call uses three time deltas. Every agent scores a
+variable set of legal options, including wait. If one row fails, the
+entire batch keeps its prior memory, timestamps and outputs.
 
-Two synthetic examples will exercise the same runtime with different
-features and policies. Warehouse vehicles bid for orders. Patrol agents
-choose directions to cover a changing area. The host resolves conflicts
-and feeds execution results back to the policy.
+## Run the C examples
 
-**Status** — design draft. The budgets in the design document are targets.
+Clone with Git and build from the project root. The two trained FP32 policies
+are included. For this path all you need is CMake 3.20+ and a C17 compiler.
+
+```sh
+git clone https://github.com/AiTian09/edge-marl.git
+cd edge-marl
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+./build/edge_demo warehouse examples/models/warehouse.emrl
+./build/edge_demo patrol examples/models/patrol.emrl
+```
+
+With Visual Studio's multi-configuration generator use
+`.\build\Release\edge_demo.exe` for the last two commands.
+For AVX2 and FMA targets, configure with `-DEM_AVX2=ON`.
+This option is off by default and requires both instruction sets at run time.
+
+Both demos run the same executable against fixed observations. The
+[closed-loop examples](examples/worlds.py) simulate moving vehicles,
+contention for orders and changing patrol coverage.
+
+## Embed a policy
+
+1. Define the units and order of your own, peer and option features.
+2. Load the exported model and validate its [feature contract](docs/models.md).
+3. Allocate one arena per world, add agents, and pass observations to
+   [`em_step`](include/edge_marl.h) as agents become ready.
+4. Apply the proposed actions in the host and feed the actual outcome back.
+
+A model is read-only and shareable. The runtime starts no threads,
+allocates no heap memory during a step, and has no Python or GPU dependency.
+See the [complete host example](examples/demo.c) and [ownership rules](docs/runtime.md).
+
+## Train and compare
+
+Use a Python 3.10+ environment in the repository root.
+
+```sh
+python -m pip install -e ".[train]"
+python -m examples.train
+python -m examples.evaluate --models artifacts/models
+python -m unittest discover -s tests -v
+```
+
+Training writes both policies under `artifacts/models`. The default evaluation
+without `--models` uses the checked-in weights. For the native comparison
+configure a shared library with `-DBUILD_SHARED_LIBS=ON`, then supply its
+file path to `--library` and add `--check-reference`. See the
+[commands and raw measurements](docs/results.md).
+
+## Scope
+
+This is an early release for discrete candidate selection. The example
+policies learn from synthetic demonstrations with a continuous-time recurrent
+cell inspired by [CfC](https://www.nature.com/articles/s42256-022-00556-7).
+The current evaluation covers teams of 1–4. Larger batch tests measure CPU
+cost only. No claim of superiority over other recurrent architectures or
+real-world control performance is implied.

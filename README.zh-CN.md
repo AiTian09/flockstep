@@ -1,0 +1,64 @@
+# edge-marl · 端侧多智能体决策框架
+
+一份共享模型，每个智能体独立计时、独立记忆。训练用 PyTorch，部署用 C17 和 CPU。
+
+[English](README.md) · [设计草案](DESIGN.zh-CN.md) · [C 接口](docs/runtime.md) · [模型格式](docs/models.md) · [实测与复现](docs/results.md)
+
+如果三个智能体分别每 25、50、100 ms 决策一次，宿主只提交当前到期的智能体。
+到第 100 ms，运行库会在同一批里分别使用 25、50、100 ms 三个时间差。
+没有到期的智能体保持原来的记忆。任意一行校验失败，整批时钟、记忆和输出都不提交。
+
+## 直接运行
+
+仓库附带两份用原创合成数据训练的权重。运行 C 示例只需要 CMake 3.20+ 和 C17 编译器。
+
+```sh
+git clone https://github.com/AiTian09/edge-marl.git
+cd edge-marl
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+./build/edge_demo warehouse examples/models/warehouse.emrl
+./build/edge_demo patrol examples/models/patrol.emrl
+```
+
+如果使用 Visual Studio 多配置生成器，最后两条命令的可执行文件路径改用
+`.\build\Release\edge_demo.exe`。在同时支持 AVX2 和 FMA 的机器上，可在配置阶段加入
+`-DEM_AVX2=ON`。优化构建要求运行机器也支持这两组指令。
+
+两个 C 示例都用固定观测演示独立时钟。要查看真正随决策变化的环境，运行下方的闭环评估。
+
+## 两个示例任务
+
+| 环境 | 决策内容 | 宿主职责 |
+| --- | --- | --- |
+| 仓库调度 | 在动态订单中选一个，或等待队友接单 | 解决重复申请，推进运输和订单更新 |
+| 区域巡检 | 根据周边覆盖、兴趣区域和可见同伴选择方向 | 处理地图边界，更新位置和覆盖率 |
+
+每个任务使用自己的特征定义和模型，两者共用同一套 C 接口。运行库按候选属性评分，
+屏蔽不可用选项，并始终保留等待动作。加入新任务时先定义特征顺序和单位，再实现
+[环境适配器](examples/worlds.py)，训练并导出对应策略。
+
+## 训练与评估
+
+在仓库根目录使用 Python 3.10 或更新版本。建议使用独立虚拟环境。
+
+```sh
+python -m pip install -e ".[train]"
+python -m examples.evaluate
+python -m examples.train
+python -m examples.evaluate --models artifacts/models
+python -m unittest discover -s tests -v
+```
+
+前一次评估使用仓库附带的权重，后一次使用本机训练的权重。训练脚本只用 CPU。
+如需让 C 和 PyTorch 在同一个世界里逐步对照，按[验证说明](docs/results.md)构建动态库，
+再指定 `--library` 和 `--check-reference`。
+
+## 当前边界
+
+- 每个智能体的 128 维 FP32 隐藏状态占 512 字节。实际部署还需要模型、上下文和工作区。
+- 示例采用模仿学习。协作评估覆盖 1 至 4 个智能体，20 和 50 人测试只衡量 CPU 性能。
+- 现有结果来自合成任务。多模型协作、教师蒸馏、量化和不同网络的公平对照仍是研究方向。
+
+代码和附带的示例权重使用 [MIT 许可证](LICENSE)。

@@ -1,0 +1,48 @@
+name: Verify a revision
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            library: build/libedge_marl.so
+          - os: windows-latest
+            library: build/Release/edge_marl.dll
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      EM_LIBRARY: ${{ matrix.library }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the library and run C tests
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+          cmake --build build --config Release --parallel 2
+          ctest --test-dir build -C Release --output-on-failure
+          cmake --install build --config Release --prefix install
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Test the runtime without training dependencies
+        run: |
+          python -m pip install .
+          python -m examples.evaluate --library "${{ matrix.library }}" --worlds 2
+      - name: Check the reference policy on CPU
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5,<3"
+          python -m unittest discover -s tests -v
+          python tests/parity.py "${{ matrix.library }}"
+          python -m examples.evaluate --library "${{ matrix.library }}" --check-reference --worlds 8

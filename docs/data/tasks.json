@@ -1,0 +1,210 @@
+{
+  "seed": 19000,
+  "worlds": 32,
+  "rows": [
+    {
+      "scenario": "warehouse",
+      "agents": 1,
+      "mode": "greedy",
+      "deliveries": 23.21875,
+      "expired": 6.65625,
+      "conflict_rate": 0.0,
+      "decisions": 2560
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 1,
+      "mode": "expert",
+      "deliveries": 23.5625,
+      "expired": 6.34375,
+      "conflict_rate": 0.0,
+      "decisions": 2560
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 1,
+      "mode": "policy",
+      "deliveries": 23.5625,
+      "expired": 6.28125,
+      "conflict_rate": 0.0,
+      "decisions": 2560
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 2,
+      "mode": "greedy",
+      "deliveries": 30.53125,
+      "expired": 1.875,
+      "conflict_rate": 0.08212996389891697,
+      "decisions": 3840
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 2,
+      "mode": "expert",
+      "deliveries": 30.625,
+      "expired": 1.9375,
+      "conflict_rate": 0.009718172983479106,
+      "decisions": 3840
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 2,
+      "mode": "policy",
+      "deliveries": 30.78125,
+      "expired": 1.71875,
+      "conflict_rate": 0.0058309037900874635,
+      "decisions": 3840
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 3,
+      "mode": "greedy",
+      "deliveries": 31.15625,
+      "expired": 1.03125,
+      "conflict_rate": 0.239590942293645,
+      "decisions": 4480
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 3,
+      "mode": "expert",
+      "deliveries": 31.6875,
+      "expired": 0.9375,
+      "conflict_rate": 0.03348837209302326,
+      "decisions": 4480
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 3,
+      "mode": "policy",
+      "deliveries": 31.59375,
+      "expired": 0.875,
+      "conflict_rate": 0.03162790697674418,
+      "decisions": 4480
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 4,
+      "mode": "greedy",
+      "deliveries": 32.15625,
+      "expired": 0.78125,
+      "conflict_rate": 0.40767519466073415,
+      "decisions": 5760
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 4,
+      "mode": "expert",
+      "deliveries": 32.46875,
+      "expired": 0.875,
+      "conflict_rate": 0.06631299734748011,
+      "decisions": 5760
+    },
+    {
+      "scenario": "warehouse",
+      "agents": 4,
+      "mode": "policy",
+      "deliveries": 32.5625,
+      "expired": 0.875,
+      "conflict_rate": 0.0636604774535809,
+      "decisions": 5760
+    },
+    {
+      "scenario": "patrol",
+      "agents": 1,
+      "mode": "greedy",
+      "coverage": 0.4698594674556213,
+      "revisit_rate": 0.019921875,
+      "decisions": 2560
+    },
+    {
+      "scenario": "patrol",
+      "agents": 1,
+      "mode": "expert",
+      "coverage": 0.4787352071005917,
+      "revisit_rate": 0.001171875,
+      "decisions": 2560
+    },
+    {
+      "scenario": "patrol",
+      "agents": 1,
+      "mode": "policy",
+      "coverage": 0.47836538461538464,
+      "revisit_rate": 0.001953125,
+      "decisions": 2560
+    },
+    {
+      "scenario": "patrol",
+      "agents": 2,
+      "mode": "greedy",
+      "coverage": 0.5706360946745562,
+      "revisit_rate": 0.21302083333333333,
+      "decisions": 3840
+    },
+    {
+      "scenario": "patrol",
+      "agents": 2,
+      "mode": "expert",
+      "coverage": 0.6997041420118343,
+      "revisit_rate": 0.03125,
+      "decisions": 3840
+    },
+    {
+      "scenario": "patrol",
+      "agents": 2,
+      "mode": "policy",
+      "coverage": 0.7008136094674556,
+      "revisit_rate": 0.0296875,
+      "decisions": 3840
+    },
+    {
+      "scenario": "patrol",
+      "agents": 3,
+      "mode": "greedy",
+      "coverage": 0.5987426035502958,
+      "revisit_rate": 0.2986607142857143,
+      "decisions": 4480
+    },
+    {
+      "scenario": "patrol",
+      "agents": 3,
+      "mode": "expert",
+      "coverage": 0.792344674556213,
+      "revisit_rate": 0.06495535714285715,
+      "decisions": 4480
+    },
+    {
+      "scenario": "patrol",
+      "agents": 3,
+      "mode": "policy",
+      "coverage": 0.7991863905325444,
+      "revisit_rate": 0.05669642857142857,
+      "decisions": 4480
+    },
+    {
+      "scenario": "patrol",
+      "agents": 4,
+      "mode": "greedy",
+      "coverage": 0.6638313609467456,
+      "revisit_rate": 0.39895833333333336,
+      "decisions": 5760
+    },
+    {
+      "scenario": "patrol",
+      "agents": 4,
+      "mode": "expert",
+      "coverage": 0.9230769230769231,
+      "revisit_rate": 0.15555555555555556,
+      "decisions": 5760
+    },
+    {
+      "scenario": "patrol",
+      "agents": 4,
+      "mode": "policy",
+      "coverage": 0.9269600591715976,
+      "revisit_rate": 0.1519097222222222,
+      "decisions": 5760
+    }
+  ]
+}
