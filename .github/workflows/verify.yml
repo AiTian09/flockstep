@@ -58,4 +58,5 @@ jobs:
           python -m examples.compare --refinement --steps 2 --seeds 1 --worlds 2 --out artifacts/depth
           python -m examples.summary artifacts/depth/results.json
           python -m examples.evaluate --models artifacts/depth/r4 --library "${{ matrix.library }}" --check-reference --worlds 2
+          python -m examples.depth_transfer --steps 2 --seeds 1 --out artifacts/transfer
           python -m examples.replay --library "${{ matrix.library }}"

@@ -108,6 +108,8 @@ rounds showed no clear gain in [deliveries or coverage](docs/refinement.md#wareh
 The default examples use FP32. The optional [INT8 runtime](docs/precision.md)
 stores the warehouse policy in 105,128 bytes and the patrol policy in 104,680.
 Both paths use FP32 for clock gates and persistent memory.
+In two 50-agent runs INT8 reduced model and context memory by 64%,
+with a 1.6–2.3% reduction in median batch latency.
 
 ## Scope
 

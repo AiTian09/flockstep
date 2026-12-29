@@ -5,6 +5,10 @@ Both C builds support two file types. `EMRL` is the original FP32 model.
 before its matrix product. There is no calibration set. The existing FP32
 examples remain the default.
 
+**Choose INT8 for a smaller resident model.** On the test desktop, a
+50-agent batch had a 1.6–2.3% lower median latency with INT8. The main
+saving was memory. Measure the long tail under the intended load.
+
 | Policy | FP32 file | INT8 file | Saved |
 | --- | ---: | ---: | ---: |
 | Warehouse | 399,236 B | 105,128 B | 73.7% |
@@ -55,6 +59,33 @@ weights per task. The small score differences do not establish equivalence.
 | Rejected bids | 7.16% | 7.26% | 7.06% |
 | Patrol coverage | 91.818% | 91.882% | 91.813% |
 | Perfect priority teams | 99.414% | 99.365% | 99.414% |
+
+## Native latency and memory
+
+One thread on Windows x64, i9-11900KF, MinGW GCC 16.2 Release with
+AVX2 and FMA. The warehouse model sees eight peers, fifteen available
+actions and wait. The times below include the complete `em_step` call.
+Both runs use below-normal process priority, 1,000 warm-up calls, then
+10,000 measurements per configuration. The [first run](data/precision-busy.csv)
+overlapped one single-thread training job. The [repeat](data/precision-repeat.csv)
+started after that job ended. Other processes were still active.
+
+| Run | Agents due | FP32 median | INT8 median | FP32 P99 | INT8 P99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First | 20 | 0.897 ms | 0.883 ms | 2.242 ms | 2.251 ms |
+| First | 50 | 2.331 ms | 2.294 ms | 8.290 ms | 7.868 ms |
+| Repeat | 20 | 0.915 ms | 0.901 ms | 7.782 ms | 6.410 ms |
+| Repeat | 50 | 2.055 ms | 2.008 ms | 11.983 ms | 11.155 ms |
+
+The 50-agent model and context together used **459,220 B for FP32 and
+165,112 B for INT8**. This excludes stack, inputs, outputs, allocator
+overhead and process memory. Restored FP32 used the full FP32 allocation.
+
+The worst stall exceeded one second. Neither path met the 5 ms P99
+target for a simultaneous 50-agent batch in these runs. Background load
+changed the tail more than the choice of arithmetic did. Splitting work
+across four phases reduced the INT8 P99 per call to 1.514 ms and 0.825 ms
+respectively, with just 12 or 13 agents due per call.
 
 ## Reproduce
 

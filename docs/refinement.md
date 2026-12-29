@@ -158,6 +158,24 @@ new teams per seed with seed offset 500,000. Costs are sampled without
 replacement from 64 evenly spaced values. The first seed's exported models
 returned the same host IDs in C and PyTorch on all 32,768 decisions.
 
+## Changing the number of rounds after training
+
+Weight sharing makes the model size independent of the positive depth.
+It does not guarantee useful decisions at a different depth. To check,
+use a fresh set of seeds and test every saved set of parameters at one,
+two and four rounds.
+
+```sh
+python -m examples.depth_transfer --library "$EM_LIBRARY"
+```
+
+[The experiment](../examples/depth_transfer.py) uses the same priority
+task and training budget. Seeds 31001–31005 are disjoint from the initial
+study. A fourth training condition samples one, two or four rounds uniformly
+for each minibatch, using a separate random stream. All conditions use
+the same initial parameters, demonstrations and minibatch indices within
+a seed. Each exported file still runs at its specified depth.
+
 ## Cost on a shared desktop
 
 The [full-batch benchmark](data/depth-wall.csv) uses the warehouse model
