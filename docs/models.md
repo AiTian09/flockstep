@@ -137,8 +137,8 @@ inference use the same fixed depth. See the [depth experiment](refinement.md).
 
 ### Relative rank
 
-Train with `Policy(schema, relative_rank=True)` or `python -m examples.train
---relative-rank`. Selector 3 keeps the same encoders, pooled input, clock
+Train with `Policy(schema, relative_rank=True)` or the
+[`--relative-rank` flag](architecture.md). Selector 3 keeps the same encoders, pooled input, clock
 and wait embedding. For the score layer only, replace each real candidate's
 32 channels with their soft positions among legal real candidates `L`.
 

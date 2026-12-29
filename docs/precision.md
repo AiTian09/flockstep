@@ -6,9 +6,10 @@ before its matrix product. The [rank head](models.md#relative-rank) keeps
 candidate inputs in FP32. There is no calibration set. The existing FP32
 examples remain the default.
 
-**Choose INT8 for a smaller resident model.** On the test desktop, a
-50-agent batch had a 1.6–2.3% lower median latency with INT8. The main
-saving was memory. Measure the long tail under the intended load.
+**Choose INT8 for a smaller resident model.** In the latest 50-agent
+comparison the FP32 and INT8 medians were 1.700 and 1.603 ms with standard
+activations. With the optional approximate FP32 activation they were
+0.797 and 1.513 ms. Measure the long tail under the intended load.
 
 | Policy | FP32 file | INT8 file | Saved |
 | --- | ---: | ---: | ---: |
@@ -34,8 +35,9 @@ Use the same C API for both formats. The PyTorch loader accepts FP32 files.
 ## What changes in the decisions?
 
 All three variants start from the same trained weights. Restored FP32
-isolates weight rounding. INT8 additionally rounds the input to every
-affine layer. In the common-stream check the FP32 policy drives the world.
+isolates weight rounding. For the three policies below, INT8 also rounds
+every affine input. The [rank experiment](architecture.md#keeping-close-candidates-distinguishable)
+separately evaluates mixed precision. In the common-stream check the FP32 policy drives the world.
 Each runtime sees the same observations and maintains its own memory.
 
 | Task | Decisions with an option besides wait | Restored actions changed | INT8 actions changed |
@@ -66,7 +68,7 @@ weights per task. The small score differences do not establish equivalence.
 One thread on Windows x64, i9-11900KF, MinGW GCC 16.2 Release with
 AVX2 and FMA. The warehouse model sees eight peers, fifteen available
 actions and wait. The times below include the complete `em_step` call.
-Both runs use below-normal process priority, 1,000 warm-up calls, then
+The first two runs use below-normal process priority, 1,000 warm-up calls, then
 10,000 measurements per configuration. The [first run](data/precision-busy.csv)
 overlapped one single-thread training job. The [repeat](data/precision-repeat.csv)
 started after that job ended. Other processes were still active.
@@ -87,6 +89,24 @@ target for a simultaneous 50-agent batch in these runs. Background load
 changed the tail more than the choice of arithmetic did. Splitting work
 across four phases reduced the INT8 P99 per call to 1.514 ms and 0.825 ms
 respectively, with just 12 or 13 agents due per call.
+
+### After reusing the score projection
+
+The [standard activation](data/precision-shared.csv) and
+[approximate FP32 activation](data/precision-fast.csv) runs used the same
+native benchmark with 1,000 warmups, 10,000 measurements per case and idle
+process priority on a shared machine. Each run interleaves all three
+variants. Load varied between runs, so compare FP32 and INT8 within a row.
+The approximation only affects FP32. The separate
+[projection experiment](architecture.md#cpu-inference) times old and new
+FP32 builds on identical changing inputs.
+
+| FP32 activation | Agents due | FP32 median | INT8 median | FP32 P99 | INT8 P99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 20 | 0.697 ms | 0.648 ms | 1.562 ms | 1.601 ms |
+| Standard | 50 | 1.700 ms | 1.603 ms | 3.284 ms | 3.626 ms |
+| Fast | 20 | 0.280 ms | 0.522 ms | 0.612 ms | 1.345 ms |
+| Fast | 50 | 0.797 ms | 1.513 ms | 1.537 ms | 3.580 ms |
 
 ## Reproduce
 

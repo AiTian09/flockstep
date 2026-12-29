@@ -1,5 +1,9 @@
 # Reproducing the first CPU run
 
+For the newer [paired CPU measurements](architecture.md#cpu-inference),
+see the side-by-side timings of the shared projection and optional vector
+activation. The measurements below describe the original implementation.
+
 These measurements cover the two example policies in this repository. Timing
 and task outcomes answer different questions. A 50-agent batch exercises the
 inference loop. The cooperative tasks use teams of one to four.

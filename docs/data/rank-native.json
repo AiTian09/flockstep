@@ -1,0 +1,381 @@
+{
+  "seed": 45001,
+  "runs": [
+    {
+      "task": "dispatch-v1",
+      "readout": "rank",
+      "original": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394308,
+            "changed": 0,
+            "perfect_team": 0.99658203125,
+            "collision": 0.001953125,
+            "wait": 0.0,
+            "by_position": [
+              0.9990234375,
+              0.998046875,
+              0.9990234375,
+              0.9990234375
+            ]
+          },
+          "restored": {
+            "bytes": 394308,
+            "changed": 1,
+            "perfect_team": 0.99658203125,
+            "collision": 0.00146484375,
+            "wait": 0.0,
+            "by_position": [
+              0.9990234375,
+              0.998046875,
+              0.99853515625,
+              0.9990234375
+            ]
+          },
+          "int8": {
+            "bytes": 103896,
+            "changed": 0,
+            "perfect_team": 0.99658203125,
+            "collision": 0.001953125,
+            "wait": 0.0,
+            "by_position": [
+              0.9990234375,
+              0.998046875,
+              0.9990234375,
+              0.9990234375
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      },
+      "shifted": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394308,
+            "changed": 0,
+            "perfect_team": 0.98779296875,
+            "collision": 0.00439453125,
+            "wait": 0.0,
+            "by_position": [
+              0.99853515625,
+              0.99462890625,
+              0.9921875,
+              0.99560546875
+            ]
+          },
+          "restored": {
+            "bytes": 394308,
+            "changed": 2,
+            "perfect_team": 0.98779296875,
+            "collision": 0.00439453125,
+            "wait": 0.0,
+            "by_position": [
+              0.99853515625,
+              0.99462890625,
+              0.9921875,
+              0.99560546875
+            ]
+          },
+          "int8": {
+            "bytes": 103896,
+            "changed": 7,
+            "perfect_team": 0.98828125,
+            "collision": 0.00439453125,
+            "wait": 0.0,
+            "by_position": [
+              0.9990234375,
+              0.994140625,
+              0.99267578125,
+              0.99609375
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      }
+    },
+    {
+      "task": "dispatch-v1",
+      "readout": "scaled-rank",
+      "original": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394308,
+            "changed": 0,
+            "perfect_team": 0.99365234375,
+            "collision": 0.0029296875,
+            "wait": 0.0,
+            "by_position": [
+              0.99853515625,
+              0.99755859375,
+              0.99658203125,
+              0.998046875
+            ]
+          },
+          "restored": {
+            "bytes": 394308,
+            "changed": 14,
+            "perfect_team": 0.99365234375,
+            "collision": 0.001953125,
+            "wait": 0.0,
+            "by_position": [
+              0.998046875,
+              0.9970703125,
+              0.9970703125,
+              0.99755859375
+            ]
+          },
+          "int8": {
+            "bytes": 103896,
+            "changed": 14,
+            "perfect_team": 0.9931640625,
+            "collision": 0.001953125,
+            "wait": 0.0,
+            "by_position": [
+              0.998046875,
+              0.9970703125,
+              0.99658203125,
+              0.9970703125
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      },
+      "shifted": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394308,
+            "changed": 0,
+            "perfect_team": 0.99365234375,
+            "collision": 0.0029296875,
+            "wait": 0.0,
+            "by_position": [
+              0.99853515625,
+              0.99755859375,
+              0.99658203125,
+              0.998046875
+            ]
+          },
+          "restored": {
+            "bytes": 394308,
+            "changed": 14,
+            "perfect_team": 0.99365234375,
+            "collision": 0.001953125,
+            "wait": 0.0,
+            "by_position": [
+              0.998046875,
+              0.9970703125,
+              0.9970703125,
+              0.99755859375
+            ]
+          },
+          "int8": {
+            "bytes": 103896,
+            "changed": 14,
+            "perfect_team": 0.9931640625,
+            "collision": 0.001953125,
+            "wait": 0.0,
+            "by_position": [
+              0.998046875,
+              0.9970703125,
+              0.99658203125,
+              0.9970703125
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      }
+    },
+    {
+      "task": "priority-v1",
+      "readout": "rank",
+      "original": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "restored": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "int8": {
+            "bytes": 103864,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      },
+      "shifted": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "restored": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "int8": {
+            "bytes": 103864,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      }
+    },
+    {
+      "task": "priority-v1",
+      "readout": "scaled-rank",
+      "original": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "restored": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "int8": {
+            "bytes": 103864,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      },
+      "shifted": {
+        "decisions": 8192,
+        "models": {
+          "fp32": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "restored": {
+            "bytes": 394180,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "int8": {
+            "bytes": 103864,
+            "changed": 0,
+            "perfect_team": 1.0,
+            "collision": 0.0,
+            "wait": 0.0,
+            "by_position": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "fp32_vs_torch": 0
+      }
+    }
+  ]
+}

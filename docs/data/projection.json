@@ -1,0 +1,525 @@
+{
+  "platform": "Windows x64, Intel Core i9-11900KF, MinGW GCC 16.2 Release, single caller, shared desktop",
+  "before": "5132a2cd7482c13d19603d3c0a5cd57c9fb4ccea",
+  "after": "1b432ffa5425f957deba73988a5dd975741e3d90",
+  "model_sha256": "94ef2a6ddd58c04b9bd9607e86ce8c8e68010402ffe14633ca47095808a001e6",
+  "comparisons": {
+    "avx": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "f7ef6bdd8124918465ce2f73cfe0750e807eba238548c8fe8ab7522cd012b605",
+      "after_sha256": "0233c97d88ca84bc26389c060a1d2cb526294752eb2cbeaf955514146b6bcac0",
+      "model": "warehouse.emrl",
+      "runs": 10000,
+      "warmup": 1000,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 1,
+          "options": 15,
+          "before": {
+            "p50_us": 32.4,
+            "p95_us": 59.9,
+            "p99_us": 89.8,
+            "mean_us": 38.64655,
+            "max_us": 365.1
+          },
+          "after": {
+            "p50_us": 30.3,
+            "p95_us": 57.1,
+            "p99_us": 86.4,
+            "mean_us": 36.40923,
+            "max_us": 611.8
+          },
+          "after_faster_fraction": 0.7981,
+          "decisions": 10000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        },
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 597.0,
+            "p95_us": 981.1,
+            "p99_us": 1394.2,
+            "mean_us": 663.4648,
+            "max_us": 12317.9
+          },
+          "after": {
+            "p50_us": 553.0,
+            "p95_us": 919.4,
+            "p99_us": 1258.9,
+            "mean_us": 613.73418,
+            "max_us": 7458.1
+          },
+          "after_faster_fraction": 0.7643,
+          "decisions": 200000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        },
+        {
+          "agents": 50,
+          "options": 15,
+          "before": {
+            "p50_us": 1384.1,
+            "p95_us": 2103.2,
+            "p99_us": 2573.8,
+            "mean_us": 1471.12032,
+            "max_us": 4190.2
+          },
+          "after": {
+            "p50_us": 1284.4,
+            "p95_us": 1962.0,
+            "p99_us": 2265.8,
+            "mean_us": 1362.29776,
+            "max_us": 3811.5
+          },
+          "after_faster_fraction": 0.7801,
+          "decisions": 500000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        }
+      ],
+      "builds": [
+        "AVX2",
+        "AVX2"
+      ]
+    },
+    "fast": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "f7ef6bdd8124918465ce2f73cfe0750e807eba238548c8fe8ab7522cd012b605",
+      "after_sha256": "5778e0e188ac1b2093d1e3c57f9f924335a38e3e5f977557f1e9e7417bd0ec05",
+      "model": "warehouse.emrl",
+      "runs": 10000,
+      "warmup": 1000,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 1,
+          "options": 15,
+          "before": {
+            "p50_us": 28.7,
+            "p95_us": 50.0,
+            "p99_us": 81.4,
+            "mean_us": 32.53029,
+            "max_us": 563.4
+          },
+          "after": {
+            "p50_us": 15.2,
+            "p95_us": 29.1,
+            "p99_us": 39.5,
+            "mean_us": 17.15144,
+            "max_us": 88.7
+          },
+          "after_faster_fraction": 0.9708,
+          "decisions": 10000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 5.841255187988281e-06,
+          "max_state_abs_error": 1.7881393432617188e-07
+        },
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 570.0,
+            "p95_us": 960.0,
+            "p99_us": 1395.2,
+            "mean_us": 640.66634,
+            "max_us": 22697.1
+          },
+          "after": {
+            "p50_us": 281.3,
+            "p95_us": 463.6,
+            "p99_us": 631.5,
+            "mean_us": 311.40761,
+            "max_us": 16928.9
+          },
+          "after_faster_fraction": 0.9977,
+          "decisions": 200000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 7.271766662597656e-06,
+          "max_state_abs_error": 2.2351741790771484e-07
+        },
+        {
+          "agents": 50,
+          "options": 15,
+          "before": {
+            "p50_us": 1453.8,
+            "p95_us": 2303.0,
+            "p99_us": 3014.1,
+            "mean_us": 1577.75005,
+            "max_us": 23022.8
+          },
+          "after": {
+            "p50_us": 701.4,
+            "p95_us": 1058.5,
+            "p99_us": 1403.2,
+            "mean_us": 746.42702,
+            "max_us": 6955.1
+          },
+          "after_faster_fraction": 0.9986,
+          "decisions": 500000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 6.794929504394531e-06,
+          "max_state_abs_error": 3.427267074584961e-07
+        }
+      ],
+      "builds": [
+        "AVX2",
+        "AVX2 + EM_FAST_TANH"
+      ]
+    },
+    "portable": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "0f142c8740e7291dd5ba97c87d9712794bf1ae339a9904da7144f466282850a5",
+      "after_sha256": "4c6f0f08b26f9901072d00068c1f39a384ea4317538ec27d4c6d3e862c9d1f08",
+      "model": "warehouse.emrl",
+      "runs": 3000,
+      "warmup": 300,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 1,
+          "options": 15,
+          "before": {
+            "p50_us": 118.5,
+            "p95_us": 188.9,
+            "p99_us": 286.0,
+            "mean_us": 130.75783333333334,
+            "max_us": 1224.0
+          },
+          "after": {
+            "p50_us": 64.9,
+            "p95_us": 112.8,
+            "p99_us": 160.2,
+            "mean_us": 72.21416666666667,
+            "max_us": 300.4
+          },
+          "after_faster_fraction": 0.9963333333333333,
+          "decisions": 3000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        },
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 2982.8,
+            "p95_us": 4295.3,
+            "p99_us": 5981.9,
+            "mean_us": 3111.2568666666666,
+            "max_us": 11835.6
+          },
+          "after": {
+            "p50_us": 1597.0,
+            "p95_us": 2305.8,
+            "p99_us": 3023.4,
+            "mean_us": 1671.7765666666664,
+            "max_us": 10448.1
+          },
+          "after_faster_fraction": 0.997,
+          "decisions": 60000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        },
+        {
+          "agents": 50,
+          "options": 15,
+          "before": {
+            "p50_us": 7458.7,
+            "p95_us": 10338.5,
+            "p99_us": 13495.8,
+            "mean_us": 7704.1665,
+            "max_us": 35369.9
+          },
+          "after": {
+            "p50_us": 3928.6,
+            "p95_us": 5559.8,
+            "p99_us": 7275.5,
+            "mean_us": 4103.783466666666,
+            "max_us": 21890.1
+          },
+          "after_faster_fraction": 0.997,
+          "decisions": 150000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        }
+      ],
+      "builds": [
+        "portable",
+        "portable"
+      ]
+    },
+    "rank": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "0233c97d88ca84bc26389c060a1d2cb526294752eb2cbeaf955514146b6bcac0",
+      "after_sha256": "5778e0e188ac1b2093d1e3c57f9f924335a38e3e5f977557f1e9e7417bd0ec05",
+      "model": "warehouse.emrl",
+      "runs": 5000,
+      "warmup": 500,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 995.3,
+            "p95_us": 1393.0,
+            "p99_us": 1820.4,
+            "mean_us": 1040.6350200000002,
+            "max_us": 2555.1
+          },
+          "after": {
+            "p50_us": 711.9,
+            "p95_us": 972.8,
+            "p99_us": 1259.4,
+            "mean_us": 737.75936,
+            "max_us": 1645.9
+          },
+          "after_faster_fraction": 0.9922,
+          "decisions": 100000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 1.2159347534179688e-05,
+          "max_state_abs_error": 2.980232238769531e-07
+        }
+      ],
+      "builds": [
+        "AVX2",
+        "AVX2 + EM_FAST_TANH"
+      ],
+      "before_revision": "1b432ffa5425f957deba73988a5dd975741e3d90",
+      "after_revision": "1b432ffa5425f957deba73988a5dd975741e3d90",
+      "model_sha256": "baf7489686356cb411092e2705d534859eca47b9a8e463e70c2e67cb1e7a91e1",
+      "model_source": "examples.compare --relative-rank, warehouse, seed 7921"
+    },
+    "portable-final": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "0f142c8740e7291dd5ba97c87d9712794bf1ae339a9904da7144f466282850a5",
+      "after_sha256": "9486f3420a4cfcfc4a1e40307d75ac728171677f80b000e10a17c3b41a8f8f7c",
+      "model": "warehouse.emrl",
+      "runs": 3000,
+      "warmup": 300,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 1,
+          "options": 15,
+          "before": {
+            "p50_us": 125.0,
+            "p95_us": 194.6,
+            "p99_us": 260.2,
+            "mean_us": 137.66063333333332,
+            "max_us": 508.1
+          },
+          "after": {
+            "p50_us": 55.3,
+            "p95_us": 102.4,
+            "p99_us": 131.1,
+            "mean_us": 63.41283333333333,
+            "max_us": 269.7
+          },
+          "after_faster_fraction": 0.9993333333333333,
+          "decisions": 3000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        },
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 2803.2,
+            "p95_us": 4027.3,
+            "p99_us": 5559.6,
+            "mean_us": 2973.6449333333335,
+            "max_us": 10791.0
+          },
+          "after": {
+            "p50_us": 1206.4,
+            "p95_us": 1811.5,
+            "p99_us": 2355.8,
+            "mean_us": 1291.9159333333334,
+            "max_us": 6925.9
+          },
+          "after_faster_fraction": 0.9996666666666667,
+          "decisions": 60000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        },
+        {
+          "agents": 50,
+          "options": 15,
+          "before": {
+            "p50_us": 6586.9,
+            "p95_us": 9807.7,
+            "p99_us": 13231.6,
+            "mean_us": 7072.461899999999,
+            "max_us": 23699.4
+          },
+          "after": {
+            "p50_us": 2787.7,
+            "p95_us": 4332.0,
+            "p99_us": 5797.7,
+            "mean_us": 3028.0600666666664,
+            "max_us": 33029.7
+          },
+          "after_faster_fraction": 0.9983333333333333,
+          "decisions": 150000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        }
+      ],
+      "builds": [
+        "portable",
+        "portable"
+      ],
+      "before_revision": "5132a2cd7482c13d19603d3c0a5cd57c9fb4ccea",
+      "after_revision": "bd52d9862e06a911e6e5b9519f1250c5ce501c52"
+    },
+    "portable-group": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "4c6f0f08b26f9901072d00068c1f39a384ea4317538ec27d4c6d3e862c9d1f08",
+      "after_sha256": "9486f3420a4cfcfc4a1e40307d75ac728171677f80b000e10a17c3b41a8f8f7c",
+      "model": "warehouse.emrl",
+      "runs": 2000,
+      "warmup": 200,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 50,
+          "options": 15,
+          "before": {
+            "p50_us": 3658.2,
+            "p95_us": 5256.0,
+            "p99_us": 7034.7,
+            "mean_us": 3905.5605,
+            "max_us": 9004.2
+          },
+          "after": {
+            "p50_us": 2946.1,
+            "p95_us": 4444.9,
+            "p99_us": 6408.7,
+            "mean_us": 3161.1788,
+            "max_us": 10136.3
+          },
+          "after_faster_fraction": 0.913,
+          "decisions": 100000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        }
+      ],
+      "builds": [
+        "portable",
+        "portable"
+      ],
+      "before_revision": "1b432ffa5425f957deba73988a5dd975741e3d90",
+      "after_revision": "bd52d9862e06a911e6e5b9519f1250c5ce501c52"
+    },
+    "avx-final": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "0233c97d88ca84bc26389c060a1d2cb526294752eb2cbeaf955514146b6bcac0",
+      "after_sha256": "fa031c8394fd1b5f9050fbca1d8b50123f29e7972f83a2b1fc8334837eac3b5f",
+      "model": "warehouse.emrl",
+      "runs": 1000,
+      "warmup": 100,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 560.4,
+            "p95_us": 930.5,
+            "p99_us": 1306.4,
+            "mean_us": 627.5666000000001,
+            "max_us": 1623.5
+          },
+          "after": {
+            "p50_us": 574.9,
+            "p95_us": 928.2,
+            "p99_us": 1281.6,
+            "mean_us": 635.844,
+            "max_us": 1603.6
+          },
+          "after_faster_fraction": 0.452,
+          "decisions": 20000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        }
+      ],
+      "builds": [
+        "AVX2",
+        "AVX2"
+      ],
+      "before_revision": "1b432ffa5425f957deba73988a5dd975741e3d90",
+      "after_revision": "bd52d9862e06a911e6e5b9519f1250c5ce501c52"
+    },
+    "fast-final": {
+      "before": "libedge_marl.dll",
+      "after": "libedge_marl.dll",
+      "before_sha256": "5778e0e188ac1b2093d1e3c57f9f924335a38e3e5f977557f1e9e7417bd0ec05",
+      "after_sha256": "370008e4a6a02f124757466972109cf8c560a48ef162978a4c7280dcad45bec1",
+      "model": "warehouse.emrl",
+      "runs": 1000,
+      "warmup": 100,
+      "peers": 8,
+      "seed": 8143,
+      "cases": [
+        {
+          "agents": 20,
+          "options": 15,
+          "before": {
+            "p50_us": 290.3,
+            "p95_us": 461.5,
+            "p99_us": 660.5,
+            "mean_us": 315.2375,
+            "max_us": 1086.0
+          },
+          "after": {
+            "p50_us": 256.0,
+            "p95_us": 428.2,
+            "p99_us": 721.9,
+            "mean_us": 280.5808,
+            "max_us": 876.6
+          },
+          "after_faster_fraction": 0.831,
+          "decisions": 20000,
+          "action_mismatches": 0,
+          "max_score_abs_error": 0.0,
+          "max_state_abs_error": 0.0
+        }
+      ],
+      "builds": [
+        "AVX2 + EM_FAST_TANH",
+        "AVX2 + EM_FAST_TANH"
+      ],
+      "before_revision": "1b432ffa5425f957deba73988a5dd975741e3d90",
+      "after_revision": "bd52d9862e06a911e6e5b9519f1250c5ce501c52"
+    }
+  },
+  "grouped": "bd52d9862e06a911e6e5b9519f1250c5ce501c52"
+}

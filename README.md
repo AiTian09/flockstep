@@ -107,13 +107,20 @@ Train at the depth you intend to deploy. In a [separate depth study](docs/refine
 running a one-round model for four rounds reduced perfect teams from
 83.70% to 13.65%. The study also tests sampling the depth during training.
 
+For choices that depend on relative order, try `python -m examples.train --relative-rank`.
+On [two-field resource assignment](docs/architecture.md), with the same
+input scaling, this raised fully correct teams from 94.33% with four
+refinement rounds to 99.39% with no extra weights over the base head.
+It increased contention in the warehouse, so the default stays unchanged.
+
 ## Precision
 
 The default examples use FP32. The optional [INT8 runtime](docs/precision.md)
 stores the warehouse policy in 105,128 bytes and the patrol policy in 104,680.
-Both paths use FP32 for clock gates and persistent memory.
-In two 50-agent runs INT8 reduced model and context memory by 64%,
-with a 1.6–2.3% reduction in median batch latency.
+Both paths use FP32 for clock gates and persistent memory. INT8 reduced
+model and context memory by 64% for 50 agents. For throughput, compare
+the [shared projection and optional vector tanh](docs/architecture.md#cpu-inference)
+on your CPU. The faster activation can change scores and defaults to off.
 
 ## Scope
 
