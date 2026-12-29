@@ -76,10 +76,10 @@ def choose(model, data):
     return torch.cat(predictions)
 
 
-def native_ids(library, path, data, ids):
+def native_ids(library, path, data, ids, schema=PRIORITY):
     """Return host resource IDs under the shuffled order for each team member."""
     selected = []
-    with Runtime(library, path, PRIORITY, 512) as runtime:
+    with Runtime(library, path, schema, 512) as runtime:
         for batch in torch.arange(len(data.own)).split(512):
             runtime.reset()
             rows = [

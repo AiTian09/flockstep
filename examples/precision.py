@@ -62,11 +62,17 @@ def compare(world_type, paths, library, count, seed):
 def priority_check(library, paths):
     import torch
 
-    from .priority import native_ids, outcomes, teams
+    from .priority import PRIORITY, teams
 
     torch.set_num_threads(1)
     data, ids = teams(2048, 521001)
-    decisions = {k: native_ids(library, path, data, ids) for k, path in paths.items()}
+    return assignment_check(library, paths, PRIORITY, data, ids)
+
+
+def assignment_check(library, paths, schema, data, ids, reference=None):
+    from .priority import native_ids, outcomes
+
+    decisions = {k: native_ids(library, p, data, ids, schema) for k, p in paths.items()}
     report = {}
     for name, actions in decisions.items():
         matches = ids == actions[:, None]
@@ -78,7 +84,10 @@ def priority_check(library, paths):
             "changed": int((actions != decisions["fp32"]).sum()),
             **outcomes(selected, data, ids),
         }
-    return {"decisions": len(ids), "models": report}
+    result = {"decisions": len(ids), "models": report}
+    if reference is not None:
+        result["fp32_vs_torch"] = int((decisions["fp32"] != reference).sum())
+    return result
 
 
 def main():

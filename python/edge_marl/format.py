@@ -21,11 +21,11 @@ def _parameters(policy):
         yield layer.bias
 
 
-def _prefix(schema, count, depth):
+def _prefix(schema, count, depth, relative_rank):
     return PREFIX.pack(
         b"EMRL",
         1,
-        2 if depth else 1,
+        3 if relative_rank else 2 if depth else 1,
         schema.identifier,
         *schema.dimensions,
         schema.max_peers,
@@ -46,7 +46,7 @@ def export_model(policy: Policy, path: str | Path):
     ).astype("<f4", copy=False)
     if values.nbytes > 5_000_000 or not np.isfinite(values).all():
         raise ValueError("Invalid or oversized weights")
-    prefix = _prefix(policy.schema, values.size, policy.refinement_steps)
+    prefix = _prefix(policy.schema, values.size, policy.refinement_steps, policy.relative_rank)
     payload = values.tobytes()
     crc = zlib.crc32(payload, zlib.crc32(prefix))
     Path(path).write_bytes(prefix + struct.pack("<I", crc) + payload)
@@ -58,9 +58,10 @@ def load_model(path: str | Path, schema: Schema) -> Policy:
         if len(header) != 64:
             raise ValueError("Truncated model header")
         depth = struct.unpack_from("<I", header, 52)[0]
-        policy = Policy(schema, refinement_steps=depth)
+        relative_rank = struct.unpack_from("<I", header, 8)[0] == 3
+        policy = Policy(schema, refinement_steps=depth, relative_rank=relative_rank)
         count = sum(p.numel() for p in _parameters(policy))
-        if header[:60] != _prefix(schema, count, depth):
+        if header[:60] != _prefix(schema, count, depth, relative_rank):
             raise ValueError("Unexpected model layout or feature schema")
         data = header + f.read(1 + count * 4)
     if len(data) != 64 + count * 4:

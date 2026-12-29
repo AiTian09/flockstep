@@ -80,7 +80,7 @@ parameters. All numbers are little-endian. Offsets are in bytes.
 | Offset | Type | Field |
 | ---: | --- | --- |
 | 0 | 4 bytes | ASCII `EMRL` |
-| 4, 8 | 2 × u32 | Version 1, network selector 1 (base) or 2 (refinement) |
+| 4, 8 | 2 × u32 | Version 1, selector 1 (base), 2 (refinement) or 3 (relative rank) |
 | 12 | u64 | Schema ID |
 | 20, 24, 28 | 3 × u32 | Self width S, peer width R, option width O |
 | 32, 36 | 2 × u32 | Maximum peers, maximum options including wait |
@@ -107,10 +107,10 @@ floats. There are no tensor offsets or padding.
 | `score`, `out` | 160 → 32, 32 → 1 |
 | `refine` (selector 2 only) | 64 → 32 |
 
-Selector 1 requires K = 0. Its bytes are unchanged. Selector 2 requires
-1 ≤ K ≤ 4 and appends exactly 2,080 parameters. A loader supporting only
-selector 1 will reject a refined model. The public C function signatures
-and per-agent state layout are identical for both selectors.
+Selectors 1 and 3 require K = 0 and have the same parameter layout.
+Selector 2 requires 1 ≤ K ≤ 4 and appends exactly 2,080 parameters.
+All three share the same C API and per-agent state layout. Older runtimes
+reject unknown selectors. Existing base and refinement files still load.
 
 The three encoders use tanh. Concatenate the self encoding, mean visible
 peer encoding, visible fraction of peer capacity, mean legal option encoding
@@ -134,6 +134,27 @@ Only `h` persists until the next decision. All candidates in a round use
 the same frozen mean, computed separately for each agent. The optional
 rounds reuse one affine layer and never advance the clock. Training and
 inference use the same fixed depth. See the [depth experiment](refinement.md).
+
+### Relative rank
+
+Train with `Policy(schema, relative_rank=True)` or `python -m examples.train
+--relative-rank`. Selector 3 keeps the same encoders, pooled input, clock
+and wait embedding. For the score layer only, replace each real candidate's
+32 channels with their soft positions among legal real candidates `L`.
+
+```text
+r[i,k] = sum(1 + clamp(256 * (e[i,k] - e[j,k]), -1, 1) for j in L)
+         / (max_options - 1)
+anchor[i] = score(concat(h, r[i]))
+```
+
+Each channel gives 1 for a tie, including the self-comparison. Differences
+inside ±1/256 have a linear gradient. The denominator uses schema capacity,
+so the same position is comparable across different set sizes. If only
+wait is legal, skip the comparison. The C runtime evaluates each unordered
+pair once and reuses score scratch space. With `m` legal real candidates
+this costs `32 * m * (m - 1) / 2` channel comparisons. Train for the chosen
+selector because the input to the score layer changes.
 
 ## Add a task
 

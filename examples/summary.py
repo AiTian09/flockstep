@@ -8,6 +8,7 @@ from statistics import mean, stdev
 
 MODELS = ("mlp", "gru", "fixed", "cfc")
 DEPTHS = {"cfc": 0, "r1": 1, "r2": 2, "r4": 4}
+RANK_MODELS = ("cfc", "rank")
 CLOCKS = ("mixed", "fixed50", "jitter", "missed", "pause")
 TASKS = {
     "warehouse": ("deliveries", "conflict_rate", "expired"),
@@ -23,6 +24,8 @@ def paired_table(report):
     if "refinement_steps" in options and options["refinement_steps"] != DEPTHS:
         raise ValueError("Unrecognized refinement depths")
     models = DEPTHS if "refinement_steps" in options else MODELS
+    if options.get("relative_rank"):
+        models = RANK_MODELS
     expected = {(task, kind, seed) for task in TASKS for kind in models for seed in seeds}
     runs = {(r["scenario"], r["model"], r["seed"]): r for r in report["runs"]}
     if set(runs) != expected or len(runs) != len(report["runs"]):
@@ -65,6 +68,10 @@ def markdown(report):
     if depth:
         names = ["K=0", "K=1", "K=2", "K=4"]
         comparisons = {"1 - 0": ("r1", "cfc"), "2 - 1": ("r2", "r1"), "4 - 1": ("r4", "r1")}
+    elif report["config"].get("relative_rank"):
+        models = RANK_MODELS
+        names = ["CfC", "Rank"]
+        comparisons = {"Rank minus CfC": ("rank", "cfc")}
     else:
         names = ["MLP", "GRU", "Fixed CfC", "CfC"]
         comparisons = {"CfC minus fixed": ("cfc", "fixed")}

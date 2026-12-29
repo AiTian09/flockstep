@@ -15,6 +15,19 @@ It has no runtime dispatch. The default build leaves this option off.
 Both builds load the original FP32 files and [INT8 files](precision.md)
 through the same API. The header selects the arithmetic path.
 
+The FP32 score layer computes the shared 128-channel projection once per
+agent. It keeps the partial sums in their original order and adds the 32
+candidate channels separately. With 15 legal choices plus wait, this reduces
+that layer from 81,920 to 20,480 multiply-adds. INT8 still uses each full
+pair to determine the input scale.
+
+With AVX2 enabled, `-DEM_FAST_TANH=ON` also enables an approximate vector
+`tanh` for FP32 hidden layers. This switch defaults to off. It leaves the
+clock sigmoid and INT8 path unchanged. Rounding can affect close decisions,
+so compare scores and actions on your own data before deployment. The
+[activation test](../tests/activation.c) checks a grid against double-precision
+`tanh` and tests signed zero, saturation and nonfinite inputs.
+
 For a standalone CMake consumer, install the headers, library and package
 configuration with `cmake --install build --config Release --prefix /path/to/prefix`.
 Set `-DCMAKE_PREFIX_PATH=/path/to/prefix` when configuring your application

@@ -108,7 +108,7 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
     if ((!quantized && memcmp(p, "EMRL", 4)) || read32(p + 4) != 1 || read32(p + 56) != 0)
         return EM_FORMAT;
     uint32_t architecture = read32(p + 8), steps = read32(p + 52);
-    if (!((architecture == 1 && steps == 0) ||
+    if (!(((architecture == 1 || architecture == 3) && steps == 0) ||
           (architecture == 2 && steps >= 1 && steps <= 4)))
         return EM_FORMAT;
     int layer_count = steps ? EM_LAYERS : EM_REFINE;
@@ -127,6 +127,7 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
     em_model spec = {0};
     spec.config = c;
     spec.refinement_steps = steps;
+    spec.relative_rank = architecture == 3;
     size_t count = layout(&spec, layer_count, quantized);
     if (count != read32(p + 48) || size != 64 + spec.parameter_bytes ||
         file_crc(p, size) != read32(p + 60))

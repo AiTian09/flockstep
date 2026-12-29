@@ -21,6 +21,7 @@ typedef struct {
 struct em_model {
     em_config config;
     uint32_t refinement_steps;
+    uint32_t relative_rank;
     em_layer layer[EM_LAYERS];
     float *params;
     size_t parameter_bytes;

@@ -9,7 +9,9 @@ from edge_marl.format import export_model, load_model
 from edge_marl.native import Runtime
 
 from examples.compare import ACTORS, SCHEDULES, initialize, schedule
+from examples.compare_rank import DISPATCH, READOUTS, dispatch, make_policy, transform
 from examples.evaluate import reference_actions, rollout
+from examples.priority import outcomes
 from examples.worlds import WORLDS, Patrol, Warehouse
 
 
@@ -18,6 +20,33 @@ def setUpModule():
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_dispatch_labels_survive_unit_change_and_masked_outliers(self):
+        data, ids = dispatch(256, 118)
+        oracle = outcomes(data.actions[:, 0], data, ids)
+        self.assertEqual((oracle["perfect_team"], oracle["collision"]), (1.0, 0.0))
+        scaled = transform(data, scaled=True)
+        data.options[~data.legal] = torch.nan
+        shifted = transform(data, shifted=True, scaled=True)
+        torch.testing.assert_close(shifted.options, scaled.options)
+        for variant in (data, transform(data, shifted=True)):
+            costs = variant.options[:, 0, :, 1:] @ torch.tensor([13.0, 7.0])
+            mask = variant.legal[:, 0]
+            chosen = costs.gather(1, data.actions - 1)
+            positions = torch.arange(len(ids)) % 4
+            self.assertTrue(((mask & (costs < chosen)).sum(1) <= positions).all())
+            self.assertTrue(((mask & (costs <= chosen)).sum(1) > positions).all())
+
+    def test_readout_controls_share_initial_weights(self):
+        base = initialize(DISPATCH, "cfc", 97)
+        n = sum(p.numel() for p in base.parameters())
+        for mode in READOUTS:
+            torch.manual_seed(97)
+            model = make_policy(DISPATCH, mode)
+            for name, weight in base.state_dict().items():
+                self.assertTrue(torch.equal(weight, model.state_dict()[name]))
+            expected = 0 if mode.endswith(("base", "rank")) else 2080
+            self.assertEqual(sum(p.numel() for p in model.parameters()), n + expected)
+
     def test_backbones_share_data_frontend_and_parameter_budget(self):
         for world in WORLDS.values():
             base = initialize(world.schema, "cfc", 51)

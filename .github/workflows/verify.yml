@@ -36,6 +36,14 @@ jobs:
           cmake --build build --config Release --parallel 2
           ctest --test-dir build -C Release --output-on-failure
           cmake --install build --config Release --prefix install
+      - name: Check the optional vector activation on supported CPUs
+        if: runner.os == 'Linux'
+        run: |
+          if grep -qw avx2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo; then
+            cmake -S . -B build-fast -DCMAKE_BUILD_TYPE=Release -DEM_AVX2=ON -DEM_FAST_TANH=ON
+            cmake --build build-fast --parallel 2
+            ctest --test-dir build-fast --output-on-failure
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -58,5 +66,8 @@ jobs:
           python -m examples.compare --refinement --steps 2 --seeds 1 --worlds 2 --out artifacts/depth
           python -m examples.summary artifacts/depth/results.json
           python -m examples.evaluate --models artifacts/depth/r4 --library "${{ matrix.library }}" --check-reference --worlds 2
+          python -m examples.compare --relative-rank --steps 2 --seeds 1 --worlds 2
+          python -m examples.summary artifacts/rank-rollouts/results.json
+          python -m examples.compare_rank --steps 2 --seeds 1 --library "${{ matrix.library }}"
           python -m examples.depth_transfer --steps 2 --seeds 1 --out artifacts/transfer
           python -m examples.replay --library "${{ matrix.library }}"

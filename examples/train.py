@@ -47,7 +47,9 @@ def train(name, args):
     torch.manual_seed(args.seed)
     scenario = WORLDS[name]
     demo = demonstrations(scenario, args.worlds, args.seed)
-    actor = Policy(scenario.schema, refinement_steps=args.refinement_steps)
+    actor = Policy(
+        scenario.schema, refinement_steps=args.refinement_steps, relative_rank=args.relative_rank
+    )
     loss = fit(actor, demo, args.steps, args.batch, args.seed)
     path = args.output / f"{name}.emrl"
     export_model(actor, path)
@@ -64,7 +66,9 @@ def main():
     parser.add_argument("--steps", type=int, default=640)
     parser.add_argument("--batch", type=int, default=48)
     parser.add_argument("--worlds", type=int, default=48)
-    parser.add_argument("--refinement-steps", type=int, choices=range(5), default=0)
+    readout = parser.add_mutually_exclusive_group()
+    readout.add_argument("--refinement-steps", type=int, choices=range(5), default=0)
+    readout.add_argument("--relative-rank", action="store_true")
     parser.add_argument("--seed", type=int, default=7921)
     parser.add_argument("--output", type=Path, default=Path("artifacts/models"))
     args = parser.parse_args()

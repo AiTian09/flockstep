@@ -1,4 +1,4 @@
-"""Matched PyTorch baselines and an optional tied readout depth comparison."""
+"""Matched PyTorch baselines, tied readout depth or relative rank comparisons."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ from edge_marl.policy import Policy
 from torch import nn
 
 from .evaluate import rollout
-from .summary import DEPTHS
+from .summary import DEPTHS, RANK_MODELS
 from .train import demonstrations
 from .worlds import WORLDS
 
@@ -71,6 +71,8 @@ def initialize(schema, kind, seed):
     # Use identical initial weights for the shared encoders and score head
     # even when each cell consumes a different number of random draws.
     torch.manual_seed(seed)
+    if kind == "rank":
+        return Policy(schema, relative_rank=True)
     if kind in DEPTHS:
         return Policy(schema, refinement_steps=DEPTHS[kind])
     template = Policy(schema)
@@ -95,6 +97,9 @@ def compare(args):
     kinds = DEPTHS if args.refinement else ACTORS
     if args.refinement:
         config["refinement_steps"] = DEPTHS
+    elif args.relative_rank:
+        config["relative_rank"] = True
+        kinds = RANK_MODELS
     path = args.out / "results.json"
     report = {"config": config, "runs": []}
     if args.resume and path.exists():
@@ -117,7 +122,7 @@ def compare(args):
                 start = process_time()
                 ce = fit(actor, data, args.steps, config["batch"], seed)
                 train_seconds = process_time() - start
-                if args.refinement and seed == config["seeds"][0]:
+                if (args.refinement or args.relative_rank) and seed == config["seeds"][0]:
                     folder = args.out / kind
                     folder.mkdir(exist_ok=True)
                     export_model(actor, folder / f"{name}.emrl")
@@ -144,7 +149,8 @@ def compare(args):
                 )
                 temp.replace(path)
                 print(
-                    f"{len(report['runs']):2}/{args.seeds * 8} {name} {kind} seed={seed} "
+                    f"{len(report['runs']):2}/{args.seeds * len(WORLDS) * len(kinds)} "
+                    f"{name} {kind} seed={seed} "
                     f"train={train_seconds:.1f}s eval={record['evaluation_cpu_s']:.1f}s "
                     f"mixed={scores['mixed']}",
                     flush=True,
@@ -154,14 +160,17 @@ def compare(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--refinement", action="store_true", help="Test 0, 1, 2 and 4 inner rounds")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--refinement", action="store_true", help="Test 0, 1, 2 and 4 inner rounds")
+    group.add_argument("--relative-rank", action="store_true", help="Test direct and ranked heads")
     parser.add_argument("--steps", type=int, default=640)
     parser.add_argument("--worlds", type=int, default=100)
     parser.add_argument("--seeds", type=int, default=5)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if args.out is None:
-        args.out = Path("artifacts") / ("refinement" if args.refinement else "comparison")
+        folder = "refinement" if args.refinement else "comparison"
+        args.out = Path("artifacts") / ("rank-rollouts" if args.relative_rank else folder)
     if min(args.steps, args.worlds, args.seeds) <= 0:
         parser.error("Expected positive steps, worlds and seeds")
     torch.set_num_threads(1)

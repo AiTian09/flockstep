@@ -17,7 +17,7 @@ def _layout(header, expected):
     own, peer, option, peers, options, period, reset = config
     if magic != expected or version != 1 or reserved or not schema:
         raise ValueError("Invalid model header")
-    if not ((arch == 1 and depth == 0) or (arch == 2 and 1 <= depth <= 4)):
+    if not ((arch in (1, 3) and depth == 0) or (arch == 2 and 1 <= depth <= 4)):
         raise ValueError("Invalid model architecture")
     if not (
         1 <= own <= 256

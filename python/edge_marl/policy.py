@@ -11,15 +11,28 @@ def masked_mean(x: Tensor, mask: Tensor) -> Tensor:
     return x.masked_fill(~mask[..., None], 0).sum(1) / count
 
 
+def relative_ranks(encoded: Tensor, legal: Tensor, capacity: int) -> Tensor:
+    """Soft channel-wise ranks of submitted options. Wait keeps its encoding."""
+    if encoded.size(1) == 1:
+        return encoded
+    x = encoded[:, 1:]
+    comparisons = ((x[:, :, None, :] - x[:, None, :, :]) * 256).clamp(-1, 1)
+    ranks = ((1 + comparisons) * legal[:, None, 1:, None]).sum(2) / (capacity - 1)
+    return torch.cat([encoded[:, :1], ranks], dim=1)
+
+
 class Policy(nn.Module):
     hidden_size = 128
 
-    def __init__(self, schema: Schema, *, refinement_steps: int = 0):
+    def __init__(self, schema: Schema, *, refinement_steps: int = 0, relative_rank: bool = False):
         super().__init__()
         if type(refinement_steps) is not int or not 0 <= refinement_steps <= 4:
             raise ValueError("Expected an integer refinement depth from 0 to 4")
+        if type(relative_rank) is not bool or (relative_rank and refinement_steps):
+            raise ValueError("Relative ranking requires a boolean flag and zero refinement steps")
         self.schema = schema
         self.refinement_steps = refinement_steps
+        self.relative_rank = relative_rank
         own, peer, option = schema.dimensions
         self.own = nn.Linear(own, 32)
         self.peer = nn.Linear(peer, 16)
@@ -74,6 +87,13 @@ class Policy(nn.Module):
             1,
         )
         h = self.recurrent(z, hidden, dt)
+        logits = self.readout(h, encoded, legal)
+        return logits.masked_fill(~legal, torch.finfo(logits.dtype).min), h
+
+    def readout(self, h, encoded, legal):
+        """Compare candidates after the single temporal update."""
+        if self.relative_rank:
+            encoded = relative_ranks(encoded, legal, self.schema.max_options)
         pair = torch.cat([h[:, None, :].expand(-1, encoded.size(1), -1), encoded], 2)
         # Only h persists. Each round reads the same clock update and the
         # previous round's legal candidates, including the wait action.
@@ -82,8 +102,7 @@ class Policy(nn.Module):
         for _ in range(self.refinement_steps):
             pooled = masked_mean(latent, legal)[:, None, :].expand_as(latent)
             latent = (anchor + self.refine(torch.cat([latent, pooled], 2))).tanh()
-        logits = self.out(latent).squeeze(-1)
-        return logits.masked_fill(~legal, torch.finfo(logits.dtype).min), h
+        return self.out(latent).squeeze(-1)
 
     def sequence(self, own, peers, peer_mask, options, legal, hidden, dt, active):
         """Inactive timesteps leave memory untouched and emit zero logits."""
