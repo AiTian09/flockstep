@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "edge-marl"
+name = "flockstep"
 version = "0.1.0a1"
 description = "CPU inference for agents with independent clocks"
 requires-python = ">=3.10"
@@ -13,8 +13,8 @@ license-files = ["LICENSE"]
 readme = "README.md"
 
 [project.urls]
-Repository = "https://github.com/AiTian09/edge-marl"
-Issues = "https://github.com/AiTian09/edge-marl/issues"
+Repository = "https://github.com/AiTian09/flockstep"
+Issues = "https://github.com/AiTian09/flockstep/issues"
 
 [project.optional-dependencies]
 train = ["torch>=2.5"]

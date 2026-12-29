@@ -1,4 +1,4 @@
-# edge-marl · 端侧多智能体决策框架
+# FlockStep · 端侧多智能体决策框架
 
 一份共享模型，每个智能体独立计时、独立记忆。训练用 PyTorch，部署用 C17 和 CPU。
 
@@ -22,13 +22,17 @@
 再用同一层网络反复比较合法动作的 32 维隐向量。等待也参与比较。循环结束后丢弃这些临时向量，
 时钟只前进一次。默认关闭，开启后 1 至 4 轮都只增加 8,320 字节权重。
 
+在[四人按顺位选资源](docs/refinement.md#a-decision-that-needs-comparisons)的合成实验中，
+同样的参数量下，四人全部选对的比例从一轮的 86.75% 提高到四轮的 99.27%。
+规则已知时直接排序就能全对。四轮的收益和成本都取决于任务。
+
 ## 直接运行
 
 仓库附带两份用原创合成数据训练的权重。运行 C 示例只需要 CMake 3.20+ 和 C17 编译器。
 
 ```sh
-git clone https://github.com/AiTian09/edge-marl.git
-cd edge-marl
+git clone https://github.com/AiTian09/flockstep.git
+cd flockstep
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure

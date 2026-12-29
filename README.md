@@ -1,4 +1,4 @@
-# edge-marl
+# FlockStep
 
 **One policy, independent clocks.** Run small recurrent agents on a CPU from C17.
 Train in PyTorch, export once, then give each agent its own 512-byte hidden state.
@@ -36,8 +36,8 @@ Clone with Git and build from the project root. The two trained FP32 policies
 are included. For this path all you need is CMake 3.20+ and a C17 compiler.
 
 ```sh
-git clone https://github.com/AiTian09/edge-marl.git
-cd edge-marl
+git clone https://github.com/AiTian09/flockstep.git
+cd flockstep
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
@@ -98,6 +98,9 @@ time on deliveries and coverage included zero under every schedule.
 An optional [candidate refinement loop](docs/refinement.md) runs up to
 four rounds inside one decision. It updates the temporal state once and
 reuses 2,080 additional weights across all rounds.
+In a [four-agent ranking test](docs/refinement.md#a-decision-that-needs-comparisons),
+all four chose correctly in 86.75% of teams with one round and 99.27% with
+four. A known sorting rule solves this diagnostic exactly.
 
 ## Scope
 

@@ -1,1 +1,1 @@
-"""Synthetic scenarios for the edge-marl examples."""
+"""Synthetic scenarios for the FlockStep examples."""
