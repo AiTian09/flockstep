@@ -12,6 +12,8 @@ root, with a single-configuration build in `build`, run
 
 The optional `-DEM_AVX2=ON` build requires AVX2 and FMA on the target CPU.
 It has no runtime dispatch. The default build leaves this option off.
+Both builds load the original FP32 files and [INT8 files](precision.md)
+through the same API. The header selects the arithmetic path.
 
 For a standalone CMake consumer, install the headers, library and package
 configuration with `cmake --install build --config Release --prefix /path/to/prefix`.

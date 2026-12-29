@@ -67,43 +67,61 @@ static double percentile(const double *sorted, int n, int p) {
     return sorted[((size_t)n * p + 99) / 100 - 1];
 }
 
-static void measure(const em_model *model, int count, int phases, int runs) {
+enum { VARIANTS = 3 };
+
+static void measure(em_model *const *models, int variants, int count, int phases, int runs) {
     size_t bytes = em_context_bytes((uint32_t)count);
-    void *arena = malloc(bytes);
-    em_context *ctx;
-    check(em_context_init(arena, bytes, model, (uint32_t)count, &ctx));
-    em_observation rows[LIMIT];
+    void *arena[VARIANTS];
+    em_context *ctx[VARIANTS];
+    em_observation rows[VARIANTS][LIMIT];
     sample samples[LIMIT];
     em_result results[LIMIT];
-    for (int i = 0; i < count; ++i) prepare(ctx, &rows[i], &samples[i]);
-    double *time = malloc((size_t)runs * sizeof *time);
-    if (!time) exit(EXIT_FAILURE);
-    double total = 0;
+    double *time[VARIANTS], total[VARIANTS] = {0};
+    uint64_t checksum[VARIANTS] = {0};
+    for (int v = 0; v < variants; ++v) {
+        arena[v] = malloc(bytes);
+        time[v] = malloc((size_t)runs * sizeof(double));
+        if (!arena[v] || !time[v]) exit(EXIT_FAILURE);
+        check(em_context_init(arena[v], bytes, models[v], (uint32_t)count, &ctx[v]));
+        for (int j = 0; j < count; ++j) {
+            if (!v) prepare(ctx[v], &rows[v][j], &samples[j]);
+            else {
+                rows[v][j] = rows[0][j];
+                check(em_agent_add(ctx[v], &rows[v][j].agent));
+            }
+        }
+    }
     int warmup = runs < 1000 ? runs : 1000;
-    uint64_t checksum = 0;
     for (int i = 0; i < runs + warmup; ++i) {
         int phase = i % phases;
         int begin = phase * count / phases, end = (phase + 1) * count / phases;
         uint64_t now = (uint64_t)i * (50000u / (unsigned)phases);
         for (int j = begin; j < end; ++j) samples[j].self[0] = uniform();
-        double start = microseconds();
-        em_status rc = em_step(ctx, now, &rows[begin], (uint32_t)(end - begin), results);
-        double elapsed = microseconds() - start;
-        check(rc);
-        if (i >= warmup) {
-            time[i-warmup] = elapsed;
-            total += elapsed;
-            for (int j = 0; j < end-begin; ++j) checksum += results[j].id;
+        /* Rotate the first caller each batch. Each model has its own clock and memory. */
+        for (int k = 0; k < variants; ++k) {
+            int v = (i + k) % variants;
+            double start = microseconds();
+            em_status rc = em_step(ctx[v], now, &rows[v][begin], (uint32_t)(end - begin), results);
+            double elapsed = microseconds() - start;
+            check(rc);
+            if (i >= warmup) {
+                time[v][i-warmup] = elapsed;
+                total[v] += elapsed;
+                for (int j = 0; j < end-begin; ++j) checksum[v] += results[j].id;
+            }
         }
     }
-    qsort(time, (size_t)runs, sizeof *time, compare_double);
-    printf("%d,%d,%d,%zu,%.2f,%.2f,%.2f,%.2f,%.2f,%" PRIu64 "\n",
-           count, phases, runs, em_model_bytes(model) + bytes, total / runs,
-           percentile(time, runs, 50), percentile(time, runs, 95),
-           percentile(time, runs, 99), time[runs-1], checksum);
+    for (int v = 0; v < variants; ++v) {
+        qsort(time[v], (size_t)runs, sizeof(double), compare_double);
+        if (variants > 1) printf("%d,", v);
+        printf("%d,%d,%d,%zu,%.2f,%.2f,%.2f,%.2f,%.2f,%" PRIu64 "\n",
+               count, phases, runs, em_model_bytes(models[v]) + bytes, total[v] / runs,
+               percentile(time[v], runs, 50), percentile(time[v], runs, 95),
+               percentile(time[v], runs, 99), time[v][runs-1], checksum[v]);
+        free(time[v]);
+        free(arena[v]);
+    }
     fflush(stdout);
-    free(time);
-    free(arena);
 }
 
 static void stress(const em_model *model) {
@@ -143,22 +161,30 @@ static void stress(const em_model *model) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 3) {
+    int paired = argc > 1 && strcmp(argv[1], "--compare") == 0;
+    int first = paired ? 2 : 1;
+    int variants = paired ? VARIANTS : 1;
+    int extra = first + variants;
+    if (argc < extra || argc > extra + 1) {
         fprintf(stderr, "usage: edge_bench warehouse.emrl [iterations|stress]\n");
+        fprintf(stderr, "       edge_bench --compare model0 model1 model2 [iterations]\n");
         return 2;
     }
-    em_model *model = load_file(argv[1], WAREHOUSE_SCHEMA);
-    if (argc == 3 && strcmp(argv[2], "stress") == 0) {
-        stress(model);
+    int masks = !paired && argc > extra && strcmp(argv[extra], "stress") == 0;
+    long samples = argc > extra && !masks ? strtol(argv[extra], NULL, 10) : 10000;
+    if (samples < 1 || samples > 1000000) return 2;
+    em_model *models[VARIANTS];
+    for (int v = 0; v < variants; ++v) models[v] = load_file(argv[first + v], WAREHOUSE_SCHEMA);
+    if (masks) {
+        stress(models[0]);
     } else {
-        long samples = argc == 3 ? strtol(argv[2], NULL, 10) : 10000;
-        if (samples < 1 || samples > 1000000) return 2;
         const int sizes[] = {1, 2, 4, 20, 50};
+        if (paired) printf("variant,");
         puts("agents,phases,batches,bytes,mean_us,p50_us,p95_us,p99_us,max_us,checksum");
-        for (int i = 0; i < 5; ++i) measure(model, sizes[i], 1, (int)samples);
-        measure(model, 20, 4, (int)samples);
-        measure(model, 50, 4, (int)samples);
+        for (int i = 0; i < 5; ++i) measure(models, variants, sizes[i], 1, (int)samples);
+        measure(models, variants, 20, 4, (int)samples);
+        measure(models, variants, 50, 4, (int)samples);
     }
-    em_model_free(model);
+    for (int v = 0; v < variants; ++v) em_model_free(models[v]);
     return 0;
 }

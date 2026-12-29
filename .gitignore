@@ -19,4 +19,5 @@ __pycache__/
 *.onnx
 *.log
 *.emrl
+*.emq8
 !examples/models/*.emrl

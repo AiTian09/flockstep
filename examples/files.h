@@ -11,7 +11,7 @@
 
 static void check(em_status rc) {
     if (rc == EM_OK) return;
-    fprintf(stderr, "edge-marl: %s\n", em_status_string(rc));
+    fprintf(stderr, "FlockStep: %s\n", em_status_string(rc));
     exit(EXIT_FAILURE);
 }
 

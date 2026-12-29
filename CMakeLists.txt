@@ -3,7 +3,7 @@ project(edge_marl VERSION 0.1.0 LANGUAGES C)
 include(CTest)
 include(GNUInstallDirs)
 
-add_library(edge_marl runtime/model.c runtime/context.c runtime/inference.c)
+add_library(edge_marl runtime/model.c runtime/context.c runtime/inference.c runtime/int8.c)
 add_library(edge_marl::edge_marl ALIAS edge_marl)
 target_include_directories(edge_marl PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

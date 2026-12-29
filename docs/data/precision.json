@@ -1,0 +1,123 @@
+{
+  "worlds": 128,
+  "seed": 84623,
+  "warehouse": {
+    "decisions": 23040,
+    "with_options": 9961,
+    "models": {
+      "fp32": {
+        "bytes": 399236,
+        "changed": 0,
+        "to_wait": 0,
+        "from_wait": 0,
+        "outcome": {
+          "deliveries": 32.65625,
+          "expired": 0.546875,
+          "conflict_rate": 0.07160008731717965
+        }
+      },
+      "restored": {
+        "bytes": 399236,
+        "changed": 9,
+        "to_wait": 9,
+        "from_wait": 0,
+        "outcome": {
+          "deliveries": 32.65625,
+          "expired": 0.546875,
+          "conflict_rate": 0.07258064516129033
+        }
+      },
+      "int8": {
+        "bytes": 105128,
+        "changed": 33,
+        "to_wait": 25,
+        "from_wait": 2,
+        "outcome": {
+          "deliveries": 32.640625,
+          "expired": 0.546875,
+          "conflict_rate": 0.07058566433566434
+        }
+      }
+    }
+  },
+  "patrol": {
+    "decisions": 23040,
+    "with_options": 23040,
+    "models": {
+      "fp32": {
+        "bytes": 397444,
+        "changed": 0,
+        "to_wait": 0,
+        "from_wait": 0,
+        "outcome": {
+          "coverage": 0.918176775147929,
+          "revisit_rate": 0.16002604166666667
+        }
+      },
+      "restored": {
+        "bytes": 397444,
+        "changed": 25,
+        "to_wait": 0,
+        "from_wait": 0,
+        "outcome": {
+          "coverage": 0.9188239644970414,
+          "revisit_rate": 0.15941840277777777
+        }
+      },
+      "int8": {
+        "bytes": 104680,
+        "changed": 105,
+        "to_wait": 0,
+        "from_wait": 0,
+        "outcome": {
+          "coverage": 0.9181305473372781,
+          "revisit_rate": 0.16006944444444443
+        }
+      }
+    }
+  },
+  "priority": {
+    "decisions": 8192,
+    "models": {
+      "fp32": {
+        "bytes": 402500,
+        "changed": 0,
+        "perfect_team": 0.994140625,
+        "collision": 0.005859375,
+        "wait": 0.0,
+        "by_position": [
+          1.0,
+          0.998046875,
+          0.998046875,
+          0.9970703125
+        ]
+      },
+      "restored": {
+        "bytes": 402500,
+        "changed": 2,
+        "perfect_team": 0.99365234375,
+        "collision": 0.00634765625,
+        "wait": 0.0,
+        "by_position": [
+          1.0,
+          0.99755859375,
+          0.998046875,
+          0.99658203125
+        ]
+      },
+      "int8": {
+        "bytes": 106168,
+        "changed": 3,
+        "perfect_team": 0.994140625,
+        "collision": 0.005859375,
+        "wait": 0.0,
+        "by_position": [
+          1.0,
+          0.998046875,
+          0.998046875,
+          0.99658203125
+        ]
+      }
+    }
+  }
+}

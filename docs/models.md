@@ -70,6 +70,9 @@ patterns in your own environment before deployment.
 
 ## File layout
 
+This section describes FP32. The [EMQ8 layout](precision.md#file-layout)
+uses the same dimensions, clocks, selector and depth with packed matrices.
+
 The [writer](../python/edge_marl/format.py) and [loader](../runtime/model.c)
 use a 64-byte header followed by contiguous, finite IEEE 754 binary32
 parameters. All numbers are little-endian. Offsets are in bytes.

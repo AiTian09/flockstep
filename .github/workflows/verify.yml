@@ -43,6 +43,7 @@ jobs:
         run: |
           python -m pip install .
           python -m examples.evaluate --library "${{ matrix.library }}" --worlds 2
+          python -m examples.precision --library "${{ matrix.library }}" --worlds 2
       - name: Check the reference policy on CPU
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5,<3"

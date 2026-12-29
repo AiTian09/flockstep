@@ -48,6 +48,14 @@ static float dot(const float *w, const float *x, uint32_t n) {
 }
 
 static int dense(const em_layer *l, const float *input, float *out, int activate) {
+    if (l->scales) {
+        if (!em_int8_dense(l->quantized, l->scales, l->bias,
+                           l->inputs, l->outputs, input, out))
+            return 0;
+        if (activate)
+            for (uint32_t i = 0; i < l->outputs; ++i) out[i] = tanhf(out[i]);
+        return 1;
+    }
 #ifdef EM_AVX2
     if (l->outputs >= 16) {
         if (l->outputs == 16)

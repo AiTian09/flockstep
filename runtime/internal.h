@@ -10,7 +10,11 @@ enum {
 };
 
 typedef struct {
-    const float *weights, *bias;
+    union {
+        const float *weights;
+        const int8_t *quantized;
+    };
+    const float *bias, *scales;
     uint32_t inputs, outputs;
 } em_layer;
 
@@ -19,8 +23,11 @@ struct em_model {
     uint32_t refinement_steps;
     em_layer layer[EM_LAYERS];
     float *params;
-    size_t count;
+    size_t parameter_bytes;
 };
+
+int em_int8_dense(const int8_t *weights, const float *scales, const float *bias,
+                  uint32_t inputs, uint32_t outputs, const float *x, float *out);
 
 em_status em_infer(const em_model *model, const em_observation *row,
                    const float *previous, float dt, float *hidden, em_result *result);

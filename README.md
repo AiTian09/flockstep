@@ -102,6 +102,12 @@ In a [four-agent ranking test](docs/refinement.md#a-decision-that-needs-comparis
 all four chose correctly in 86.75% of teams with one round and 99.27% with
 four. A known sorting rule solves this diagnostic exactly.
 
+## Precision
+
+The default examples use FP32. The optional [INT8 runtime](docs/precision.md)
+stores the warehouse policy in 105,128 bytes and the patrol policy in 104,680.
+Both paths use FP32 for clock gates and persistent memory.
+
 ## Scope
 
 This is an early release for discrete candidate selection. The example
