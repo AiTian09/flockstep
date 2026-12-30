@@ -69,5 +69,9 @@ jobs:
           python -m examples.compare --relative-rank --steps 2 --seeds 1 --worlds 2
           python -m examples.summary artifacts/rank-rollouts/results.json
           python -m examples.compare_rank --steps 2 --seeds 1 --library "${{ matrix.library }}"
+          python -m examples.compare_value --steps 2 --seeds 1 --library "${{ matrix.library }}"
+          python -m examples.compare_heads --steps 2 --seeds 1 --library "${{ matrix.library }}"
+          python -m examples.compare_live --steps 2 --seeds 1 --worlds 2 --library "${{ matrix.library }}"
+          python -m examples.coordination --common-start --worlds 4 --library "${{ matrix.library }}"
           python -m examples.depth_transfer --steps 2 --seeds 1 --out artifacts/transfer
           python -m examples.replay --library "${{ matrix.library }}"

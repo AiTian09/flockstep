@@ -97,6 +97,15 @@ def _library(path):
     return lib
 
 
+class _Weights:
+    """Child contexts keep the borrowed backbone alive after the base context closes."""
+
+    def __init__(self, lib, handle, base=None):
+        self.base = base
+        self.handle = handle
+        finalize(self, lib.em_model_free, handle)
+
+
 class Runtime:
     """One single-writer context. Agent indices are zero-based."""
 
@@ -104,16 +113,41 @@ class Runtime:
         if not 1 <= capacity <= 65535:
             raise ValueError("Invalid context capacity")
         self._lib = _library(library)
-        self._model, self._ctx = _Ptr(), _Ptr()
-        self.schema = schema
+        handle = _Ptr()
         with open(model, "rb") as f:
             data = f.read(5_000_065)
-        self._check(
-            self._lib.em_model_load(data, len(data), schema.identifier, ct.byref(self._model))
-        )
-        self._release = finalize(self, self._lib.em_model_free, self._model)
+        self._check(self._lib.em_model_load(data, len(data), schema.identifier, ct.byref(handle)))
+        self._start(_Weights(self._lib, handle), schema, capacity)
+
+    def with_head(self, head, capacity: int):
+        """Create an independent context sharing the full model's immutable layers."""
+        self._require_open()
+        base = self._weights
+        if not 1 <= capacity <= 65535:
+            raise ValueError("Invalid context capacity")
+        load = self._lib.em_model_load_head
+        load.argtypes = [_Ptr, _Ptr, ct.c_size_t, ct.POINTER(_Ptr)]
+        load.restype = ct.c_int
+        with open(head, "rb") as f:
+            data = f.read(5_000_065)
+        handle = _Ptr()
+        self._check(load(base.handle, data, len(data), ct.byref(handle)))
+        child = Runtime.__new__(Runtime)
+        child._lib = self._lib
+        child._start(_Weights(self._lib, handle, base), self.schema, capacity)
+        return child
+
+    @property
+    def model_bytes(self):
+        """Bytes owned by this model, excluding borrowed weights and the context."""
+        self._require_open()
+        weights = self._weights
+        return self._lib.em_model_bytes(weights.handle)
+
+    def _start(self, weights, schema, capacity):
+        self._weights, self.schema, self._ctx = weights, schema, _Ptr()
         try:
-            config = self._lib.em_model_config(self._model).contents
+            config = self._lib.em_model_config(weights.handle).contents
             if (
                 tuple(config.dimensions) != schema.dimensions
                 or config.max_peers != schema.max_peers
@@ -126,7 +160,7 @@ class Runtime:
             self._arena = ct.create_string_buffer(size)
             self._check(
                 self._lib.em_context_init(
-                    self._arena, size, self._model, capacity, ct.byref(self._ctx)
+                    self._arena, size, weights.handle, capacity, ct.byref(self._ctx)
                 )
             )
             self._agents = (_Agent * capacity)()
@@ -141,9 +175,8 @@ class Runtime:
             raise ValueError(self._lib.em_status_string(status).decode())
 
     def close(self):
-        if self._model:
-            self._release()
-            self._model, self._ctx = _Ptr(), _Ptr()
+        if self._weights is not None:
+            self._weights, self._ctx = None, _Ptr()
             self._arena = self._agents = None
 
     def _require_open(self):

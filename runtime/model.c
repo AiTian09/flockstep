@@ -25,10 +25,10 @@ static uint32_t read32(const unsigned char *p) {
 }
 
 /* Detect accidental damage to the header or weights. Skip the CRC field. */
-static uint32_t file_crc(const unsigned char *p, size_t size) {
+static uint32_t file_crc(const unsigned char *p, size_t size, size_t offset) {
     uint32_t crc = UINT32_MAX;
     for (size_t i = 0; i < size; ++i) {
-        if (i >= 60 && i < 64) continue;
+        if (i >= offset && i < offset + 4) continue;
         crc ^= p[i];
         for (int bit = 0; bit < 8; ++bit)
             crc = (crc >> 1) ^ ((crc & 1u) ? UINT32_C(0xedb88320) : 0u);
@@ -36,14 +36,23 @@ static uint32_t file_crc(const unsigned char *p, size_t size) {
     return ~crc;
 }
 
+static size_t layer_bytes(const em_layer *l, int quantized) {
+    size_t n = l->inputs * l->outputs;
+    return quantized ? n + 8 * l->outputs : 4 * (n + l->outputs);
+}
+
 /* Fixed ordering makes tensor offsets derivable instead of trusting offsets
    supplied by the file. All dimensions are bounded before reaching here. */
 static size_t layout(em_model *m, int layer_count, int quantized) {
     const em_config *c = &m->config;
+    int value = m->architecture == EM_RANK_VALUE;
     const uint32_t inputs[EM_LAYERS] = {
-        c->self_size, c->peer_size, c->option_size, 210, 128, 128, 128, 128, 160, 32, 64
+        c->self_size, c->peer_size, c->option_size, 210, 128, 128, 128, 128, 160, 32,
+        value ? 160 : 64, 4
     };
-    const uint32_t outputs[EM_LAYERS] = {32, 16, 32, 128, 128, 128, 128, 128, 32, 1, 32};
+    const uint32_t outputs[EM_LAYERS] = {
+        32, 16, 32, 128, 128, 128, 128, 128, 32, 1, value ? 4 : 32, 1
+    };
     size_t count = 0;
     m->parameter_bytes = 0;
     for (int i = 0; i < layer_count; ++i) {
@@ -51,7 +60,7 @@ static size_t layout(em_model *m, int layer_count, int quantized) {
         m->layer[i].inputs = inputs[i];
         m->layer[i].outputs = outputs[i];
         count += n + outputs[i];
-        m->parameter_bytes += quantized ? n + 8 * outputs[i] : 4 * (n + outputs[i]);
+        m->parameter_bytes += layer_bytes(m->layer + i, quantized);
     }
     return count;
 }
@@ -73,6 +82,7 @@ static em_status load_parameters(em_model *m, const unsigned char *p,
                                  int layer_count, int quantized) {
     float *dst = m->params;
     for (int i = 0; i < layer_count; ++i) {
+        if (m->is_head && i != EM_OPTION && i != EM_OUT) continue;
         em_layer *l = m->layer + i;
         size_t n = l->inputs * l->outputs;
         if (quantized) {
@@ -112,6 +122,25 @@ static em_status load_parameters(em_model *m, const unsigned char *p,
     return EM_OK;
 }
 
+static em_status create_model(const em_model *spec, const unsigned char *p,
+                              int layer_count, int quantized, em_model **out) {
+    em_model *m = malloc(sizeof *m);
+    if (!m) return EM_MEMORY;
+    *m = *spec;
+    m->params = malloc(m->parameter_bytes);
+    if (!m->params) {
+        free(m);
+        return EM_MEMORY;
+    }
+    em_status rc = load_parameters(m, p, layer_count, quantized);
+    if (rc != EM_OK) {
+        em_model_free(m);
+        return rc;
+    }
+    *out = m;
+    return EM_OK;
+}
+
 em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
                         em_model **out) {
     if (!out) return EM_INVALID;
@@ -123,10 +152,9 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
     if ((!quantized && memcmp(p, "EMRL", 4)) || read32(p + 4) != 1 || read32(p + 56) != 0)
         return EM_FORMAT;
     uint32_t architecture = read32(p + 8), steps = read32(p + 52);
-    if (!(((architecture == 1 || architecture == 3) && steps == 0) ||
-          (architecture == 2 && steps >= 1 && steps <= 4)))
-        return EM_FORMAT;
-    int layer_count = steps ? EM_LAYERS : EM_REFINE;
+    if (architecture < EM_BASE || architecture > EM_RANK_VALUE) return EM_FORMAT;
+    if (architecture == EM_REFINED ? (steps < 1 || steps > 4) : steps != 0) return EM_FORMAT;
+    int layer_count = architecture == EM_RANK_VALUE ? EM_LAYERS : EM_REFINE + (steps != 0);
 
     em_config c = {
         read32(p + 12) | ((uint64_t)read32(p + 16) << 32),
@@ -142,28 +170,35 @@ em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
     em_model spec = {0};
     spec.config = c;
     spec.refinement_steps = steps;
-    spec.relative_rank = architecture == 3;
+    spec.architecture = architecture;
+    spec.checksum = read32(p + 60);
     size_t count = layout(&spec, layer_count, quantized);
     if (count != read32(p + 48) || size != 64 + spec.parameter_bytes ||
-        file_crc(p, size) != read32(p + 60))
+        file_crc(p, size, 60) != spec.checksum)
         return EM_FORMAT;
     if (c.schema != expected_schema) return EM_SCHEMA;
+    return create_model(&spec, p + 64, layer_count, quantized, out);
+}
 
-    em_model *m = malloc(sizeof *m);
-    if (!m) return EM_MEMORY;
-    *m = spec;
-    m->params = malloc(m->parameter_bytes);
-    if (!m->params) {
-        free(m);
-        return EM_MEMORY;
-    }
-    em_status rc = load_parameters(m, p + 64, layer_count, quantized);
-    if (rc != EM_OK) {
-        em_model_free(m);
-        return rc;
-    }
-    *out = m;
-    return EM_OK;
+em_status em_model_load_head(const em_model *base, const void *data, size_t size,
+                             em_model **out) {
+    if (!out) return EM_INVALID;
+    *out = NULL;
+    if (!base || base->is_head || !data) return EM_INVALID;
+    const unsigned char *p = data;
+    int quantized = base->layer[EM_OPTION].scales != NULL;
+    em_model spec = *base;
+    spec.is_head = 1;
+    spec.parameter_bytes = layer_bytes(base->layer + EM_OPTION, quantized)
+                         + layer_bytes(base->layer + EM_OUT, quantized);
+    if (size != 24 + spec.parameter_bytes || memcmp(p, "EMH1", 4) ||
+        memcmp(p + 4, quantized ? "EMQ8" : "EMRL", 4) ||
+        file_crc(p, size, 20) != read32(p + 20))
+        return EM_FORMAT;
+    uint64_t schema = read32(p + 8) | (uint64_t)read32(p + 12) << 32;
+    if (schema != base->config.schema || read32(p + 16) != base->checksum)
+        return EM_SCHEMA;
+    return create_model(&spec, p + 24, EM_OUT + 1, quantized, out);
 }
 
 const em_config *em_model_config(const em_model *m) {

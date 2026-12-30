@@ -159,13 +159,35 @@ static void set_tests(const em_model *m) {
     free(arena);
 }
 
+static void resolution_tests(void) {
+    const uint32_t ids[] = {7, 4, 2};
+    const float scores[] = {0, 9, 8, 1};
+    em_intent rows[3] = {
+        {9, 3, ids, NULL, scores, NULL},
+        {2, 3, ids, NULL, scores, NULL},
+        {4, 3, ids, NULL, scores, NULL}
+    };
+    uint32_t out[3];
+    em_resolution stats;
+    check(em_resolve(rows, 3, 1, out, &stats));
+    REQUIRE(out[0] == 0 && out[1] == 7 && out[2] == 4);
+    REQUIRE(stats.initial_conflicts == 2 && stats.retries == 1 && stats.forced_waits == 1);
+    check(em_resolve(rows, 3, 3, out, &stats));
+    REQUIRE(out[0] == 2 && out[1] == 7 && out[2] == 4);
+    REQUIRE(stats.retries == 2 && stats.forced_waits == 0);
+    rows[1].agent_id = 4;
+    REQUIRE(em_resolve(rows, 3, 0, out, &stats) == EM_DUPLICATE);
+    REQUIRE(out[0] == 2 && stats.retries == 2);
+}
+
 int main(int argc, char **argv) {
     REQUIRE(argc == 2);
     file_tests(argv[1]);
     em_model *model = load_file(argv[1], WAREHOUSE_SCHEMA);
     state_tests(model);
     set_tests(model);
+    resolution_tests();
     em_model_free(model);
-    puts("Model, context, rollback, clock, mask and permutation checks passed.");
+    puts("Model, context, rollback, clock, mask, permutation and resolution checks passed.");
     return 0;
 }

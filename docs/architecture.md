@@ -7,6 +7,11 @@ assignment test it raised the share of fully correct teams. In the warehouse
 it increased contention and slightly reduced deliveries. The shipped example
 weights still use the default head.
 
+For a ranking task where some agents should wait, see the
+[budget experiment](decisions.md#when-to-wait). The same study covers
+[task-specific candidate projections](decisions.md#task-specific-preferences)
+and [retries for simultaneous claims](decisions.md#contention-feedback).
+
 ## Design and open source references
 
 - [Set Transformer](https://github.com/juho-lee/set_transformer/blob/master/modules.py#L30-L40)
@@ -129,7 +134,8 @@ by 90.1%. The original and shifted cases reuse the same teams.
 [Per-seed precision data](data/rank-precision.json) includes collisions,
 waits and each agent's accuracy. See also the
 [first-seed native checks](data/rank-native.json) for both tasks and the
-scaled models. The other network selectors keep their original INT8 behavior.
+scaled models. Selector 4 also uses this projection. Selectors 1 and 2
+keep their original INT8 behavior.
 
 ## CPU inference
 

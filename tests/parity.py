@@ -152,7 +152,6 @@ def main():
     parser.add_argument("--steps", type=int, default=52)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    torch.manual_seed(728)
     schema = Schema(
         "parity-v1",
         tuple(map(str, range(24))),
@@ -161,9 +160,11 @@ def main():
     )
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "test.emrl"
-        export_model(Policy(schema), path)
-        check_rollback(args.library, path, schema)
-        print(audit(args.library, path, schema, args.steps))
+        for use_value in (False, True):
+            torch.manual_seed(728)
+            export_model(Policy(schema, rank_value=use_value), path)
+            check_rollback(args.library, path, schema)
+            print({"rank_value": use_value, **audit(args.library, path, schema, args.steps)})
 
 
 if __name__ == "__main__":

@@ -113,6 +113,18 @@ input scaling, this raised fully correct teams from 94.33% with four
 refinement rounds to 99.39% with no extra weights over the base head.
 It increased contention in the warehouse, so the default stays unchanged.
 
+## Waiting, task preferences and contention
+
+| Decision | Optional feature | Result on a synthetic task |
+| --- | --- | --- |
+| Should I accept my ranked offer? | [Rank and value](docs/decisions.md#when-to-wait) | Perfect teams rose from 90.03% with four refinement rounds to 95.10%. 0.495% of decisions still exceeded the limit. |
+| Which attributes matter for this task? | [Shared backbone and task heads](docs/decisions.md#task-specific-preferences) | Perfect teams rose from 98.56% to 99.57%. The second task added 668 bytes in FP32 or 416 bytes in INT8. |
+| Who should choose again? | [Contention feedback](docs/decisions.md#contention-feedback) | Patrol coverage rose from 80.52% to 81.01%. Warehouse deliveries fell, so arbitration remains opt-in. |
+
+Each result has its own paired control. Enforce hard limits with the
+host's legality mask. The resolver reuses existing scores without
+advancing the clock. See [the experiments and commands](docs/decisions.md#reproduce).
+
 ## Precision
 
 The default examples use FP32. The optional [INT8 runtime](docs/precision.md)

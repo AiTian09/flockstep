@@ -14,6 +14,8 @@ enum {
     EM_MAX_FEATURES = 256,
     EM_MAX_PEERS = 32,
     EM_MAX_OPTIONS = 32,       /* includes the implicit wait action */
+    EM_MAX_TEAM = 64,          /* one resource namespace per resolution */
+    EM_MAX_RETRIES = 3,
     EM_MAX_FILE = 5000064,     /* 5 MB of weights plus the header */
     EM_FIRST = 1,              /* first decision after add or reset */
     EM_GAP = 2                 /* context discarded after a long gap */
@@ -73,7 +75,13 @@ const char *em_status_string(em_status status);
    must outlive its contexts and may be shared across threads. */
 em_status em_model_load(const void *data, size_t size, uint64_t expected_schema,
                         em_model **out);
+/* Load an EMH1 task head. It owns its option and output layers and
+   borrows the others. Keep the full base model alive until all heads
+   and their contexts have been released. A head cannot be a base. */
+em_status em_model_load_head(const em_model *base, const void *data, size_t size,
+                             em_model **out);
 const em_config *em_model_config(const em_model *model);
+/* Includes only this handle and the weights it owns. */
 size_t em_model_bytes(const em_model *model);
 void em_model_free(em_model *model);
 
@@ -94,6 +102,27 @@ em_status em_agent_read(const em_context *ctx, em_agent agent, em_state *out);
    and outputs must not overlap. On error, no state or output is committed. */
 em_status em_step(em_context *ctx, uint64_t now_us,
                   const em_observation *rows, uint32_t count, em_result *out);
+
+/* Optional arbitration of simultaneous intents. Agent IDs are stable and
+   unique in the team. Action IDs are local, unique and nonzero. Use the
+   same positive resource ID for actions that would collide. */
+typedef struct {
+    uint32_t agent_id, count;       /* number of real actions, 0..31 */
+    const uint32_t *action_ids, *resource_ids; /* NULL resources = action IDs */
+    const float *scores;            /* count + 1, wait first */
+    const uint8_t *legal;           /* count flags, NULL means all legal */
+} em_intent;
+
+typedef struct {
+    uint32_t retries, initial_conflicts, forced_waits;
+} em_resolution;
+
+/* One team, one tick, 1..EM_MAX_TEAM rows. Pass 0..EM_MAX_RETRIES.
+   Scores and recurrent states are untouched. On success actions contains
+   one local ID per input row, or zero for wait. stats is optional.
+   Inputs and outputs must not overlap. On error both outputs are untouched. */
+em_status em_resolve(const em_intent *rows, uint32_t count, uint32_t max_retries,
+                     uint32_t *actions, em_resolution *stats);
 
 #ifdef __cplusplus
 }

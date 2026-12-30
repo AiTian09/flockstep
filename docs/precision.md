@@ -2,8 +2,9 @@
 
 Both C builds support two file types. `EMRL` is the original FP32 model.
 `EMQ8` keeps matrices in INT8 and usually quantizes each input vector just
-before its matrix product. The [rank head](models.md#relative-rank) keeps
-candidate inputs in FP32. There is no calibration set. The existing FP32
+before its matrix product. The [rank](models.md#relative-rank) and
+[rank and value](models.md#rank-and-value) heads keep candidate inputs
+in FP32 for the option projection. There is no calibration set. The existing FP32
 examples remain the default.
 
 **Choose INT8 for a smaller resident model.** In the latest 50-agent

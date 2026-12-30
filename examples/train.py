@@ -48,7 +48,10 @@ def train(name, args):
     scenario = WORLDS[name]
     demo = demonstrations(scenario, args.worlds, args.seed)
     actor = Policy(
-        scenario.schema, refinement_steps=args.refinement_steps, relative_rank=args.relative_rank
+        scenario.schema,
+        refinement_steps=args.refinement_steps,
+        relative_rank=args.relative_rank,
+        rank_value=args.rank_value,
     )
     loss = fit(actor, demo, args.steps, args.batch, args.seed)
     path = args.output / f"{name}.emrl"
@@ -69,6 +72,7 @@ def main():
     readout = parser.add_mutually_exclusive_group()
     readout.add_argument("--refinement-steps", type=int, choices=range(5), default=0)
     readout.add_argument("--relative-rank", action="store_true")
+    readout.add_argument("--rank-value", action="store_true")
     parser.add_argument("--seed", type=int, default=7921)
     parser.add_argument("--output", type=Path, default=Path("artifacts/models"))
     args = parser.parse_args()

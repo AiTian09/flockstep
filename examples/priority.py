@@ -64,7 +64,7 @@ def outcomes(selected, data, ids):
 
 
 @torch.no_grad()
-def choose(model, data):
+def assignment_scores(model, data):
     predictions = []
     for rows in torch.arange(len(data.own)).split(512):
         own, peers, visible, options, legal, dt, _ = data.batch(rows)
@@ -72,29 +72,38 @@ def choose(model, data):
         scores, _ = model(
             own[:, 0], peers[:, 0], visible[:, 0], options[:, 0], legal[:, 0], state, dt[:, 0]
         )
-        predictions.append(scores.argmax(1))
+        predictions.append(scores)
     return torch.cat(predictions)
+
+
+def choose(model, data):
+    return assignment_scores(model, data).argmax(1)
 
 
 def native_ids(library, path, data, ids, schema=PRIORITY):
     """Return host resource IDs under the shuffled order for each team member."""
-    selected = []
     with Runtime(library, path, schema, 512) as runtime:
-        for batch in torch.arange(len(data.own)).split(512):
-            runtime.reset()
-            rows = [
-                Observation(
-                    i,
-                    data.own[j, 0].numpy(),
-                    data.peers[j, 0].numpy(),
-                    np.empty(0, dtype=int),
-                    data.options[j, 0].numpy(),
-                    ids[j, 1:].numpy(),
-                    data.legal[j, 0].numpy(),
-                )
-                for i, j in enumerate(batch.tolist())
-            ]
-            selected.extend(d.action for d in runtime.step(0, rows))
+        return runtime_ids(runtime, data, ids)
+
+
+def runtime_ids(runtime, data, ids):
+    """Replay one-step assignments with 512 independent agent slots."""
+    selected = []
+    for batch in torch.arange(len(data.own)).split(512):
+        runtime.reset()
+        rows = [
+            Observation(
+                i,
+                data.own[j, 0].numpy(),
+                data.peers[j, 0].numpy(),
+                np.empty(0, dtype=int),
+                data.options[j, 0].numpy(),
+                ids[j, 1:].numpy(),
+                data.legal[j, 0].numpy(),
+            )
+            for i, j in enumerate(batch.tolist())
+        ]
+        selected.extend(d.action for d in runtime.step(0, rows))
     return torch.tensor(selected)
 
 

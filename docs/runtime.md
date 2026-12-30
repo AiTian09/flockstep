@@ -15,6 +15,14 @@ It has no runtime dispatch. The default build leaves this option off.
 Both builds load the original FP32 files and [INT8 files](precision.md)
 through the same API. The header selects the arithmetic path.
 
+For [same-schema task heads](models.md#compact-task-heads), load one full
+model and call `em_model_load_head(base, data, size, &task)` for each
+additional task. Initialize separate contexts to keep independent clocks.
+The task borrows the immutable backbone. Release all task contexts, free
+their task models, then free the base after its own contexts are gone.
+`em_model_bytes` counts only owned storage. Sum it once per loaded model.
+The Python binding retains borrowed weights for the lifetime of each child.
+
 The FP32 score layer computes the shared 128-channel projection once per
 agent. It keeps the partial sums in their original order and adds the 32
 candidate channels separately. With 15 legal choices plus wait, this reduces
@@ -115,6 +123,33 @@ strictly later than its own last successful step.
 `em_agent_reset` clears one agent and preserves the context clock.
 `em_context_reset` clears all agent states and the context clock, retaining
 active handles. Use it to restart an episode at time zero.
+
+## Simultaneous resource claims
+
+Call [`em_resolve`](decisions.md#contention-feedback) after a successful
+`em_step` if due agents must avoid simultaneous claims on a shared resource.
+Pass one team at one timestamp, using the same action order and legal mask
+as the input. Provide the `em_result.scores` array including the wait score.
+Each agent ID must be stable and unique in the team. Real action IDs must
+be positive and unique within a row. Resource IDs must be positive for
+legal actions. Set `resource_ids` to NULL if actions already identify the
+same resources across agents. Multiple actions may target one resource.
+
+The helper accepts 1–64 rows, 0–31 real actions per row and 0–3 retries.
+Ties within a row prefer wait, then the smaller action ID. Contenders
+with equal switching losses prefer the smaller agent ID. Scores should be
+comparable across agents. Calls allocate no heap memory.
+
+- `initial_conflicts` counts excess initial requests, one less than the
+  number of claimants for each contested resource.
+- `retries` counts rounds of simultaneous reselection for this team.
+- `forced_waits` counts losers still blocked when the retry limit is reached.
+  Voluntary waits are excluded.
+
+Resolution has no access to model state. If it fails, both output buffers
+stay unchanged and the earlier successful step remains committed. Fix the
+intents and retry only resolution. Reservations last for one call. The
+host still manages occupancy, travel times and any constraints spanning ticks.
 
 ## Failures and retry
 

@@ -275,6 +275,36 @@ static int score_candidates(const em_model *model, const uint32_t *slots, uint32
     return 1;
 }
 
+/* Preserve the absolute value of each real candidate before ranking
+   overwrites the embeddings. No second clock update is performed. */
+static int candidate_values(const em_layer *layers, const float *hidden, float u[][32],
+                            const uint32_t *slots, uint32_t n, float *values) {
+    const em_layer *l = layers + EM_VALUE_HIDDEN;
+    float pair[EM_HIDDEN + 32], v[4];
+    dot_sum prefix[4];
+    if (l->scales) {
+        memcpy(pair, hidden, EM_HIDDEN * sizeof(float));
+    } else {
+        for (uint32_t k = 0; k < 4; ++k)
+            prefix[k] = dot_add((dot_sum){0}, l->weights + k * l->inputs, hidden, EM_HIDDEN);
+    }
+    for (uint32_t i = 1; i < n; ++i) {
+        if (l->scales) {
+            memcpy(pair + EM_HIDDEN, u[slots[i]], 32 * sizeof(float));
+            if (!dense(l, pair, v, 1)) return 0;
+        } else {
+            for (uint32_t k = 0; k < 4; ++k) {
+                const float *w = l->weights + k * l->inputs + EM_HIDDEN;
+                float x = dot_finish(dot_add(prefix[k], w, u[slots[i]], 32)) + l->bias[k];
+                if (!isfinite(x)) return 0;
+                v[k] = tanhf(x);
+            }
+        }
+        if (!dense(layers + EM_VALUE_OUT, v, values + i, 0)) return 0;
+    }
+    return 1;
+}
+
 em_status em_infer(const em_model *model, const em_observation *row,
                    const float *previous, float dt, float *hidden, em_result *result) {
     const em_config *c = &model->config;
@@ -320,7 +350,7 @@ em_status em_infer(const em_model *model, const em_observation *row,
         const float *v = slot ? o->values + (slot - 1) * o->stride : wait;
         if (slot && v[0] != 0.0f) return EM_INVALID;
         const em_layer *option = layers + EM_OPTION;
-        if (model->relative_rank && option->scales) {
+        if (model->architecture >= EM_RANK && option->scales) {
             if (!rank_projection(option, v, embeddings[slot])) return EM_NUMERIC;
         } else if (!dense(option, v, embeddings[slot], 1)) return EM_NUMERIC;
         for (int k = 0; k < 32; ++k) x[49 + k] += embeddings[slot][k];
@@ -331,22 +361,53 @@ em_status em_infer(const em_model *model, const em_observation *row,
     if (previous) memcpy(x + 82, previous, EM_HIDDEN * sizeof(float));
     if (!clock_cell(layers, &scratch.clock, dt, hidden)) return EM_NUMERIC;
 
-    if (model->relative_rank)
+    int with_value = model->architecture == EM_RANK_VALUE;
+    /* Selector 4 has already pooled wait. Its embedding is now free, and
+       neither the rank comparison nor the real-action scorer touches it. */
+    _Static_assert(EM_MAX_OPTIONS <= 32, "Value scratch must fit in the wait embedding");
+    float *values = embeddings[0];
+    if (with_value) {
+        if (n == 1) {
+            result->scores[0] = 0.0f;
+            result->id = 0;
+            return EM_OK;
+        }
+        if (!candidate_values(layers, hidden, embeddings, slots, n, values))
+            return EM_NUMERIC;
+    }
+    if (model->architecture >= EM_RANK)
         relative_ranks(slots, n, c->max_options, embeddings, scratch.base);
-    if (!score_candidates(model, slots, n, hidden, embeddings, scratch.base))
+    uint32_t start = with_value ? 1 : 0;
+    if (!score_candidates(model, slots + start, n - start, hidden, embeddings, scratch.base))
         return EM_NUMERIC;
     float best = -FLT_MAX;
     result->id = 0;
-    for (uint32_t i = 0; i < n; ++i) {
+    for (uint32_t i = start; i < n; ++i) {
         uint32_t slot = slots[i];
         uint32_t key = slot ? o->ids[slot - 1] : 0;
         float score;
         if (!dense(layers + EM_OUT, embeddings[slot], &score, 0)) return EM_NUMERIC;
         result->scores[slot] = score;
-        if (score > best || (score == best && key < result->id)) {
+        if (i == start || score > best || (score == best && key < result->id)) {
             result->id = key;
             best = score;
         }
+    }
+    if (with_value) {
+        double total = 0, weighted = 0;
+        for (uint32_t i = 1; i < n; ++i) {
+            float *score = result->scores + slots[i];
+            *score -= best;
+            if (!isfinite(*score)) return EM_NUMERIC;
+            double weight = expf(*score);
+            total += weight;
+            weighted += weight * values[i];
+        }
+        double wait_score = -4.0 * weighted / total;
+        if (fabs(wait_score) > FLT_MAX) return EM_NUMERIC;
+        result->scores[0] = (float)wait_score;
+        if (!isfinite(result->scores[0])) return EM_NUMERIC;
+        if (result->scores[0] >= 0.0f) result->id = 0;
     }
     return EM_OK;
 }

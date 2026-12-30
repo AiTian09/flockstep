@@ -6,8 +6,11 @@
 
 enum {
     EM_SELF, EM_PEER, EM_OPTION, EM_TRUNK, EM_LEFT, EM_RIGHT,
-    EM_TIME_A, EM_TIME_B, EM_SCORE, EM_OUT, EM_REFINE, EM_LAYERS
+    EM_TIME_A, EM_TIME_B, EM_SCORE, EM_OUT, EM_REFINE,
+    EM_VALUE_HIDDEN = EM_REFINE, EM_VALUE_OUT, EM_LAYERS
 };
+
+enum { EM_BASE = 1, EM_REFINED = 2, EM_RANK = 3, EM_RANK_VALUE = 4 };
 
 /* Portable FP32 hidden projections store weights as [group][input][lane]. */
 enum { EM_HIDDEN_GROUP = 8 };
@@ -25,7 +28,8 @@ typedef struct {
 struct em_model {
     em_config config;
     uint32_t refinement_steps;
-    uint32_t relative_rank;
+    uint32_t architecture;
+    uint32_t checksum, is_head;
     em_layer layer[EM_LAYERS];
     float *params;
     size_t parameter_bytes;

@@ -1,0 +1,882 @@
+{
+  "steps": 640,
+  "train_teams": 4096,
+  "test_teams": 2048,
+  "runs": [
+    {
+      "seed": 63301,
+      "mode": "heads",
+      "parameters": 98786,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9970703125,
+          "collision": 0.001953125,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.99951171875,
+            0.99853515625,
+            0.9990234375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99560546875,
+          "collision": 0.00341796875,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.998046875,
+            0.998046875,
+            0.99853515625
+          ]
+        }
+      },
+      "files": {
+        "emrl": {
+          "base": 394564,
+          "head": 668,
+          "base_memory": 394956,
+          "head_memory": 1100,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          }
+        },
+        "emq8": {
+          "base": 103960,
+          "head": 416,
+          "base_memory": 104352,
+          "head_memory": 848,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 2
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 16
+          }
+        }
+      }
+    },
+    {
+      "seed": 63301,
+      "mode": "compact",
+      "parameters": 98787,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.986328125,
+          "collision": 0.0107421875,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99609375,
+            0.994140625,
+            0.9951171875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.990234375,
+          "collision": 0.0078125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99658203125,
+            0.9970703125,
+            0.9951171875
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63301,
+      "mode": "shared",
+      "parameters": 98625,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.98779296875,
+          "collision": 0.0078125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99755859375,
+            0.994140625,
+            0.9951171875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.9892578125,
+          "collision": 0.00634765625,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99658203125,
+            0.99560546875,
+            0.9951171875
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63301,
+      "mode": "residual",
+      "parameters": 99681,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99365234375,
+          "collision": 0.00439453125,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.99951171875,
+            0.99658203125,
+            0.99658203125
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99365234375,
+          "collision": 0.00390625,
+          "wait": 0.0,
+          "by_position": [
+            0.99853515625,
+            0.9970703125,
+            0.99755859375,
+            0.998046875
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63301,
+      "mode": "independent",
+      "parameters": 197250,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.998046875,
+          "collision": 0.00146484375,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.99951171875,
+            0.9990234375,
+            0.99951171875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99658203125,
+          "collision": 0.001953125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99853515625,
+            0.9990234375,
+            0.998046875
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63302,
+      "mode": "heads",
+      "parameters": 98786,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9970703125,
+          "collision": 0.00048828125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.9990234375,
+            0.9990234375,
+            0.998046875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99658203125,
+          "collision": 0.00048828125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99853515625,
+            0.9970703125,
+            0.99853515625
+          ]
+        }
+      },
+      "files": {
+        "emrl": {
+          "base": 394564,
+          "head": 668,
+          "base_memory": 394956,
+          "head_memory": 1100,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          }
+        },
+        "emq8": {
+          "base": 103960,
+          "head": 416,
+          "base_memory": 104352,
+          "head_memory": 848,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 2
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 11
+          }
+        }
+      }
+    },
+    {
+      "seed": 63302,
+      "mode": "compact",
+      "parameters": 98787,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.978515625,
+          "collision": 0.0166015625,
+          "wait": 0.0,
+          "by_position": [
+            0.99853515625,
+            0.99462890625,
+            0.99267578125,
+            0.990234375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.984375,
+          "collision": 0.01171875,
+          "wait": 0.0,
+          "by_position": [
+            0.99853515625,
+            0.99462890625,
+            0.99560546875,
+            0.99267578125
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63302,
+      "mode": "shared",
+      "parameters": 98625,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.98681640625,
+          "collision": 0.00634765625,
+          "wait": 0.0,
+          "by_position": [
+            0.9970703125,
+            0.99658203125,
+            0.9951171875,
+            0.99365234375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.98876953125,
+          "collision": 0.00830078125,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99658203125,
+            0.99658203125,
+            0.9951171875
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63302,
+      "mode": "residual",
+      "parameters": 99681,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99609375,
+          "collision": 0.0029296875,
+          "wait": 0.0,
+          "by_position": [
+            0.998046875,
+            0.99951171875,
+            1.0,
+            0.998046875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99365234375,
+          "collision": 0.00244140625,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99755859375,
+            0.9970703125,
+            0.99658203125
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63302,
+      "mode": "independent",
+      "parameters": 197250,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99658203125,
+          "collision": 0.0009765625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99951171875,
+            0.99853515625,
+            0.99755859375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99658203125,
+          "collision": 0.0009765625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99853515625,
+            0.99755859375,
+            0.99853515625
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63303,
+      "mode": "heads",
+      "parameters": 98786,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99462890625,
+          "collision": 0.001953125,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.9970703125,
+            0.99755859375,
+            0.99853515625
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99267578125,
+          "collision": 0.00439453125,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.99609375,
+            0.998046875,
+            0.9970703125
+          ]
+        }
+      },
+      "files": {
+        "emrl": {
+          "base": 394564,
+          "head": 668,
+          "base_memory": 394956,
+          "head_memory": 1100,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          }
+        },
+        "emq8": {
+          "base": 103960,
+          "head": 416,
+          "base_memory": 104352,
+          "head_memory": 848,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 6
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 8
+          }
+        }
+      }
+    },
+    {
+      "seed": 63303,
+      "mode": "compact",
+      "parameters": 98787,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.98681640625,
+          "collision": 0.01025390625,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99609375,
+            0.99462890625,
+            0.9951171875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.98486328125,
+          "collision": 0.009765625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99609375,
+            0.99365234375,
+            0.99365234375
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63303,
+      "mode": "shared",
+      "parameters": 98625,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9912109375,
+          "collision": 0.005859375,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99755859375,
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.9873046875,
+          "collision": 0.0068359375,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99658203125,
+            0.99462890625,
+            0.99365234375
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63303,
+      "mode": "residual",
+      "parameters": 99681,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99365234375,
+          "collision": 0.00341796875,
+          "wait": 0.0,
+          "by_position": [
+            0.99853515625,
+            0.998046875,
+            0.9970703125,
+            0.998046875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99462890625,
+          "collision": 0.00341796875,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.9970703125,
+            0.99853515625,
+            0.998046875
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63303,
+      "mode": "independent",
+      "parameters": 197250,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99560546875,
+          "collision": 0.00244140625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.998046875,
+            0.99853515625,
+            0.99853515625
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99462890625,
+          "collision": 0.00390625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.9970703125,
+            0.99853515625,
+            0.99853515625
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63304,
+      "mode": "heads",
+      "parameters": 98786,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9921875,
+          "collision": 0.001953125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99658203125,
+            0.99609375,
+            0.99560546875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.9970703125,
+          "collision": 0.0009765625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            1.0,
+            0.998046875,
+            0.998046875
+          ]
+        }
+      },
+      "files": {
+        "emrl": {
+          "base": 394564,
+          "head": 668,
+          "base_memory": 394956,
+          "head_memory": 1100,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          }
+        },
+        "emq8": {
+          "base": 103960,
+          "head": 416,
+          "base_memory": 104352,
+          "head_memory": 848,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 10
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 14
+          }
+        }
+      }
+    },
+    {
+      "seed": 63304,
+      "mode": "compact",
+      "parameters": 98787,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.96484375,
+          "collision": 0.03125,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.9931640625,
+            0.98779296875,
+            0.9794921875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.98583984375,
+          "collision": 0.00732421875,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99853515625,
+            0.99609375,
+            0.99072265625
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63304,
+      "mode": "shared",
+      "parameters": 98625,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9755859375,
+          "collision": 0.0185546875,
+          "wait": 0.0,
+          "by_position": [
+            0.99853515625,
+            0.99267578125,
+            0.99365234375,
+            0.986328125
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.97900390625,
+          "collision": 0.01513671875,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.998046875,
+            0.99365234375,
+            0.986328125
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63304,
+      "mode": "residual",
+      "parameters": 99681,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9931640625,
+          "collision": 0.00244140625,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.99755859375,
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99560546875,
+          "collision": 0.00146484375,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            1.0,
+            0.99755859375,
+            0.99658203125
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63304,
+      "mode": "independent",
+      "parameters": 197250,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9921875,
+          "collision": 0.0009765625,
+          "wait": 0.0,
+          "by_position": [
+            0.99853515625,
+            0.9970703125,
+            0.99609375,
+            0.99560546875
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99658203125,
+          "collision": 0.0,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99951171875,
+            0.998046875,
+            0.9970703125
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63305,
+      "mode": "heads",
+      "parameters": 98786,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9970703125,
+          "collision": 0.00244140625,
+          "wait": 0.0,
+          "by_position": [
+            1.0,
+            0.99853515625,
+            1.0,
+            0.99853515625
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.9970703125,
+          "collision": 0.00244140625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99853515625,
+            0.99853515625,
+            1.0
+          ]
+        }
+      },
+      "files": {
+        "emrl": {
+          "base": 394564,
+          "head": 668,
+          "base_memory": 394956,
+          "head_memory": 1100,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 0
+          }
+        },
+        "emq8": {
+          "base": 103960,
+          "head": 416,
+          "base_memory": 104352,
+          "head_memory": 848,
+          "distance": {
+            "decisions": 8192,
+            "changed_vs_torch": 6
+          },
+          "delay": {
+            "decisions": 8192,
+            "changed_vs_torch": 4
+          }
+        }
+      }
+    },
+    {
+      "seed": 63305,
+      "mode": "compact",
+      "parameters": 98787,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.9755859375,
+          "collision": 0.0205078125,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.99462890625,
+            0.9921875,
+            0.98876953125
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.9853515625,
+          "collision": 0.01416015625,
+          "wait": 0.0,
+          "by_position": [
+            0.998046875,
+            0.99755859375,
+            0.99560546875,
+            0.99365234375
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63305,
+      "mode": "shared",
+      "parameters": 98625,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.97900390625,
+          "collision": 0.01416015625,
+          "wait": 0.0,
+          "by_position": [
+            0.99755859375,
+            0.99365234375,
+            0.99560546875,
+            0.98974609375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99169921875,
+          "collision": 0.00537109375,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99658203125,
+            0.9970703125,
+            0.9970703125
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63305,
+      "mode": "residual",
+      "parameters": 99681,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.0,
+          "collision": 1.0,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.00390625,
+            0.0,
+            0.0
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.0,
+          "collision": 1.0,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.00244140625,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "seed": 63305,
+      "mode": "independent",
+      "parameters": 197250,
+      "tasks": {
+        "distance": {
+          "perfect_team": 0.99609375,
+          "collision": 0.00390625,
+          "wait": 0.0,
+          "by_position": [
+            0.99951171875,
+            0.99853515625,
+            0.9990234375,
+            0.9990234375
+          ]
+        },
+        "delay": {
+          "perfect_team": 0.99560546875,
+          "collision": 0.00146484375,
+          "wait": 0.0,
+          "by_position": [
+            0.9990234375,
+            0.998046875,
+            0.99755859375,
+            0.998046875
+          ]
+        }
+      }
+    }
+  ]
+}

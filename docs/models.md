@@ -80,7 +80,7 @@ parameters. All numbers are little-endian. Offsets are in bytes.
 | Offset | Type | Field |
 | ---: | --- | --- |
 | 0 | 4 bytes | ASCII `EMRL` |
-| 4, 8 | 2 × u32 | Version 1, selector 1 (base), 2 (refinement) or 3 (relative rank) |
+| 4, 8 | 2 × u32 | Version 1, selector 1 (base), 2 (refinement), 3 (relative rank) or 4 (rank and value) |
 | 12 | u64 | Schema ID |
 | 20, 24, 28 | 3 × u32 | Self width S, peer width R, option width O |
 | 32, 36 | 2 × u32 | Maximum peers, maximum options including wait |
@@ -106,11 +106,13 @@ floats. There are no tensor offsets or padding.
 | `left`, `right`, `time_a`, `time_b` | 128 → 128 each |
 | `score`, `out` | 160 → 32, 32 → 1 |
 | `refine` (selector 2 only) | 64 → 32 |
+| `value_hidden`, `value_out` (selector 4 only) | 160 → 4, 4 → 1 |
 
 Selectors 1 and 3 require K = 0 and have the same parameter layout.
 Selector 2 requires 1 ≤ K ≤ 4 and appends exactly 2,080 parameters.
-All three share the same C API and per-agent state layout. Older runtimes
-reject unknown selectors. Existing base and refinement files still load.
+Selector 4 requires K = 0 and appends 649 parameters to the base layout.
+All four share the same C API and per-agent state layout. Older runtimes
+reject unknown selectors. Existing model files still load.
 
 The three encoders use tanh. Concatenate the self encoding, mean visible
 peer encoding, visible fraction of peer capacity, mean legal option encoding
@@ -155,6 +157,54 @@ wait is legal, skip the comparison. The C runtime evaluates each unordered
 pair once and reuses score scratch space. With `m` legal real candidates
 this costs `32 * m * (m - 1) / 2` channel comparisons. Train for the chosen
 selector because the input to the score layer changes.
+
+### Rank and value
+
+Train with `Policy(schema, rank_value=True)` or `--rank-value`. Selector 4
+uses the same ranks as selector 3 to order legal real candidates. A second
+branch sees their original embeddings and the same hidden state. It
+estimates whether taking one of the top choices is preferable to waiting.
+
+```text
+order[i] = out(tanh(score(concat(h, r[i]))))
+value[i] = value_out(tanh(value_hidden(concat(h, e[i]))))
+logit[i] = order[i] - max(order)
+logit[wait] = -4 * sum(softmax(order)[i] * value[i] for i in L)
+```
+
+Only legal real candidates participate in the maximum and softmax.
+The best real score is zero. Wait wins when the weighted value is zero
+or negative. An empty set produces just wait with score zero. The model
+still updates the clock once. The pooled input includes the wait embedding.
+For INT8, the option projection uses the same FP32 inputs as selector 3.
+
+At initialization the rank portion of the score matrix gets a gain of
+three. The training example [compares both the initialization and wait
+scale](decisions.md#when-to-wait). The exported weights already contain
+the initialization and training updates. Do not apply the gain at load.
+Apply a host legality mask for hard constraints. A learned wait score can
+make mistakes near a threshold.
+
+### Compact task heads
+
+For several policies with the same schema, [share all layers except
+`option` and `out`](decisions.md#task-specific-preferences).
+`pack_head(base, task, destination)` checks both full models, including
+all shared parameter bytes. Quantize the full models before packing an
+INT8 head. Use the exact base file supplied to the packer.
+
+| Offset | Size | EMH1 field |
+| ---: | ---: | --- |
+| 0 | 4 | ASCII `EMH1` |
+| 4 | 4 | Base file magic, `EMRL` or `EMQ8` |
+| 8 | 8 | Base schema ID, little-endian |
+| 16 | 4 | Base file CRC from byte 60, little-endian |
+| 20 | 4 | `zlib.crc32(data[:20] + data[24:])`, little-endian |
+| 24 | variable | Complete `option` layer followed by complete `out` layer in base precision |
+
+The base supplies the layer shapes, selector and clock parameters.
+The CRC detects accidental damage and mix-ups. Only use trusted models.
+The C loader rejects a head as a base.
 
 ## Add a task
 

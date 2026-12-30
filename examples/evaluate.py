@@ -36,12 +36,10 @@ def native_actions(world, frame, native):
     return actions
 
 
-def reference_actions(world, frame, actor, memory):
+def reference_scores(world, frame, actor, memory, due):
+    """One evaluation per due agent, including the wait score."""
     import torch
 
-    due = world.due()
-    if not len(due):
-        return np.zeros(world.shape, int)
     ids = torch.as_tensor(due)
     with torch.no_grad():
         elapsed = world.elapsed[world.t, due]
@@ -56,9 +54,15 @@ def reference_actions(world, frame, actor, memory):
             torch.from_numpy(dt.reshape(-1, 1)),
         )
         memory[:, ids] = state.reshape(world.worlds, len(due), -1)
-        actions = np.zeros(world.shape, int)
-        actions[:, due] = scores.argmax(-1).numpy().reshape(world.worlds, len(due))
-        return actions
+        return scores.reshape(world.worlds, len(due), -1)
+
+
+def reference_actions(world, frame, actor, memory):
+    actions = np.zeros(world.shape, int)
+    due = world.due()
+    if len(due):
+        actions[:, due] = reference_scores(world, frame, actor, memory, due).argmax(-1).numpy()
+    return actions
 
 
 def rollout(world, mode, native=None, actor=None):
